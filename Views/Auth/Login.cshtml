@@ -1,0 +1,55 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login</title>
+    <style>
+            body {
+                background: linear-gradient(135deg, #6C63FF, #4CAF50);
+                height: 100vh;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                font-family: Arial;
+            }
+
+            .card {
+                background: white;
+                padding: 30px;
+                border-radius: 12px;
+                width: 300px;
+                box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            }
+
+            input {
+                width: 100%;
+                padding: 10px;
+                margin: 10px 0;
+            }
+
+            button {
+                width: 100%;
+                padding: 10px;
+                background: #6C63FF;
+                color: white;
+                border: none;
+                border-radius: 8px;
+            }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2>Entrar</h2>
+        <form method="post" action="/Auth/Login">
+            <input name="email" placeholder="Email" />
+            <input name="senha" type="password" placeholder="Senha" />
+            <button>Entrar</button>
+        </form>
+    </div>
+
+</body>
+</html>

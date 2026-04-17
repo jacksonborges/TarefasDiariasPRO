@@ -1,0 +1,41 @@
+@model List<TarefasDiariasPRO.Models.Tarefa>
+
+@{
+    var pontos = Model.Where(t => t.Concluida).Sum(t => t.Pontos);
+    var meta = 500;
+    var progresso = (pontos * 100) / meta;
+}
+
+<h2 style="text-align:center;">🌟 Tarefas da Ana Sophia</h2>
+
+<div style="max-width:500px;margin:auto;background:#fff;padding:20px;border-radius:12px;box-shadow:0 10px 20px rgba(0,0,0,0.1);">
+
+    <h3>Faltam @(meta - pontos) pontos</h3>
+
+    <div style="background:#eee;border-radius:10px;height:20px;">
+        <div style="width:@progresso%;background:linear-gradient(90deg,#4CAF50,#6C63FF);height:100%;border-radius:10px;"></div>
+    </div>
+
+    <p><strong>@pontos</strong> / @meta pontos</p>
+
+    <hr />
+
+    <h3>Minhas Tarefas</h3>
+
+    @foreach (var t in Model)
+    {
+        <div style="display:flex;justify-content:space-between;margin:10px 0;padding:10px;border-radius:8px;background:#f9f9f9;">
+            <span>@t.Titulo (@t.Pontos pts)</span>
+
+            @if (!t.Concluida)
+            {
+                <a href="/Tarefas/Concluir/@t.Id">✔</a>
+            }
+            else
+            {
+                <span>✅</span>
+            }
+        </div>
+    }
+
+</div>
