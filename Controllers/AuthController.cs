@@ -9,15 +9,13 @@ namespace TarefasDiariasPRO.Controllers
 {
     public class AuthController : Controller
     {
-        // 🔓 Tela de login (GET)
         [HttpGet]
         [AllowAnonymous]
         public IActionResult Login()
         {
             return View();
         }
-
-        // 🔐 Login (POST)
+   
         [HttpPost]
         public async Task<IActionResult> Login(string email, string senha)
         {
@@ -39,11 +37,32 @@ namespace TarefasDiariasPRO.Controllers
             ViewBag.Erro = "Login inválido";
             return View();
         }
-
-        // 🔓 Logout (opcional, mas recomendo)
+      
         public async Task<IActionResult> Logout()
         {
             await HttpContext.SignOutAsync("CookieAuth");
+            return RedirectToAction("Login");
+        }
+      
+        [HttpGet]
+        [AllowAnonymous]
+        public IActionResult CadastrarUsuario()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        [AllowAnonymous]
+        public IActionResult CadastrarUsuario(string nomeFilho, string email, string senha)
+        {
+            if (string.IsNullOrEmpty(nomeFilho) || string.IsNullOrEmpty(email) || senha.Length < 6)
+            {
+                ViewBag.Erro = "Preencha corretamente os campos";
+                return View();
+            }
+
+            // 👉 Aqui depois vamos salvar no banco
+
             return RedirectToAction("Login");
         }
     }

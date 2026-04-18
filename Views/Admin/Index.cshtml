@@ -1,0 +1,165 @@
+﻿@model List<TarefasDiariasPRO.Models.Tarefa>
+
+@{
+    var pontos = Model.Where(t => t.Concluida).Sum(t => t.Pontos);
+    var meta = 500;
+    var progresso = (int)((pontos * 100.0) / meta);
+}
+
+<style>
+    body {
+        margin: 0;
+        font-family: 'Segoe UI', sans-serif;
+        background: #f6f7fb;
+    }
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+        padding: 15px 20px;
+        background: white;
+        border-bottom: 1px solid #eee;
+    }
+
+    .container {
+        max-width: 900px;
+        margin: auto;
+        padding: 20px;
+    }
+
+    .card {
+        background: white;
+        border-radius: 20px;
+        padding: 20px;
+        border: 2px solid #eee;
+        margin-bottom: 20px;
+    }
+
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(3,1fr);
+        gap: 10px;
+    }
+
+    input, select {
+        width: 100%;
+        padding: 10px;
+        border-radius: 10px;
+        border: 1px solid #ddd;
+    }
+
+    button {
+        padding: 10px 15px;
+        border-radius: 10px;
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn-primary {
+        background: linear-gradient(90deg,#4CAF50,#64B5F6);
+        color: white;
+    }
+
+    .btn-danger {
+        background: #ff5252;
+        color: white;
+    }
+
+    .task {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px;
+        border-radius: 12px;
+        margin-bottom: 10px;
+        background: #fafafa;
+    }
+
+    .progress-bar {
+        height: 10px;
+        background: #eee;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg,#4CAF50,#64B5F6);
+    }
+</style>
+
+<!-- HEADER -->
+<div class="header">
+    <div>
+        <strong>👨‍👩‍👧 Painel dos Pais</strong><br />
+        <small>Gerenciar tarefas</small>
+    </div>
+
+    <a href="/Auth/Logout" class="btn-danger" style="padding:8px 12px;">Sair</a>
+</div>
+
+<div class="container">
+
+    <!-- CONFIG -->
+    <div class="card">
+        <h2>⚙️ Configurações</h2>
+
+        <div class="grid">
+            <input placeholder="Nome da criança" value="Ana Sophia" />
+            <input placeholder="Meta (pontos)" value="500" />
+            <input placeholder="Mesada (R$)" value="50" />
+        </div>
+    </div>
+
+    <!-- PROGRESSO -->
+    <div class="card">
+        <h2>📊 Progresso do mês</h2>
+
+        <div class="progress-bar">
+            <div class="progress-fill" style="width:@progresso%"></div>
+        </div>
+
+        <p>@pontos / @meta pontos</p>
+    </div>
+
+    <!-- CRIAR TAREFA -->
+    <div class="card">
+        <h2>➕ Nova tarefa</h2>
+
+        <form method="post" action="/Admin/Criar">
+
+            <div class="grid">
+                <input name="titulo" placeholder="Nome da tarefa" />
+                <input name="pontos" type="number" placeholder="Pontos" />
+
+                <select name="icone">
+                    <option>📚</option>
+                    <option>🪥</option>
+                    <option>🛏️</option>
+                    <option>🏃</option>
+                </select>
+            </div>
+
+            <br />
+            <button class="btn-primary">Salvar</button>
+
+        </form>
+    </div>
+
+    <!-- LISTA -->
+    <div class="card">
+        <h2>📋 Tarefas</h2>
+
+        @foreach (var t in Model)
+        {
+            <div class="task">
+                <span>@t.Titulo (@t.Pontos pts)</span>
+
+                <div>
+                    <a href="/Admin/Excluir/@t.Id" class="btn-danger">Excluir</a>
+                </div>
+            </div>
+        }
+
+    </div>
+
+</div>
