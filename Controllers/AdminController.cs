@@ -18,10 +18,11 @@ public class AdminController : Controller
     }
 
     [HttpPost]
-    public IActionResult Criar(string titulo, int pontos)
+    public IActionResult Criar(string icone, string titulo, int pontos)
     {
         _ctx.Tarefas.Add(new Tarefa
         {
+            Icone = icone,
             Titulo = titulo,
             Pontos = pontos
         });

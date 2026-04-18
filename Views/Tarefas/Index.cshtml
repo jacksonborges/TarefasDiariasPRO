@@ -6,7 +6,8 @@
     var progresso = (int)((pontos * 100.0) / meta);
     var faltam = meta - pontos;
     var nome = "Ana Sophia";
-    var mes = DateTime.Now.ToString("MMMM yyyy");
+    var mes = DateTime.Now.ToString("MMMM 'de' yyyy", new System.Globalization.CultureInfo("pt-BR"));
+    var tarefasHoje = Model.Count(t => t.Concluida);
 }
 
 <style>
@@ -15,14 +16,13 @@
         font-family: 'Segoe UI', sans-serif;
         background: #f6f7fb;
     }
-
-    /* HEADER */
+    
     .header {
         position: sticky;
         top: 0;
         background: rgba(255,255,255,0.8);
         backdrop-filter: blur(10px);
-        padding: 15px 20px;
+        padding: 15px 30px;
         border-bottom: 1px solid #eee;
         display: flex;
         justify-content: space-between;
@@ -36,53 +36,78 @@
     }
 
     .logo-icon {
-        width: 40px;
-        height: 40px;
-        border-radius: 12px;
-        background: linear-gradient(135deg,#FFD54F,#FF9800);
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #4CAF50, #22c55e);
         display: flex;
         align-items: center;
         justify-content: center;
-        color: white;
-        font-size: 20px;
+        font-size: 22px;
+        box-shadow: 0 6px 15px rgba(34, 197, 94, 0.3);
+        transition: transform 0.2s ease;
+    }
+
+    .logo-icon:hover {
+        transform: rotate(-5deg) scale(1.05);
     }
 
     .container {
-        max-width: 800px;
+        max-width: 900px;
         margin: auto;
         padding: 20px;
     }
 
     .card {
-        background: white;
-        border-radius: 20px;
-        padding: 20px;
-        border: 2px solid #eee;
+        background: #f9fafc;
+        border-radius: 25px;
+        padding: 25px;
+        border: 2px solid #e5e7eb;
         margin-bottom: 20px;
     }
 
-    /* PROGRESS RING */
-    .progress-wrapper {
+    /* PROGRESS */
+    .progress-area {
         display: flex;
-        justify-content: center;
-        margin-bottom: 20px;
+        gap: 30px;
+        align-items: center;
+        flex-wrap: wrap;
     }
 
     .progress-ring {
         transform: rotate(-90deg);
     }
 
+    .progress-box {
+        position: relative;
+        width: 180px;
+        height: 180px;
+    }
+
     .progress-text {
         position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
         text-align: center;
+    }
+
+    /* TEXTO */
+    .title {
+        font-size: 22px;
         font-weight: bold;
+    }
+
+    .subtitle {
+        color: #777;
     }
 
     /* STATS */
     .stats {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 10px;
+        gap: 15px;
+        margin-top: 15px;
     }
 
     .stat {
@@ -101,7 +126,13 @@
         border-color: #a5d6a7;
     }
 
-    /* TASK */
+    /* TASKS */
+    .tasks-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+    }
+
     .task {
         display: flex;
         justify-content: space-between;
@@ -109,13 +140,15 @@
         border-radius: 12px;
         margin-bottom: 10px;
         border: 2px solid #eee;
+        background: white;
     }
 
-        .task.done {
-            background: #e3f2fd;
-            border-color: #90caf9;
-        }
+    .task.done {
+        background: #e3f2fd;
+        border-color: #90caf9;
+    }
 
+    /* BUTTONS */
     .btn {
         background: #4CAF50;
         color: white;
@@ -124,52 +157,97 @@
         text-decoration: none;
     }
 
-    .reward {
-        background: linear-gradient(90deg,#fff3cd,#ffe082);
-        padding: 15px;
+    .btn-admin {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: #f1f5f9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        text-decoration: none;
+        color: #555;
+        transition: all 0.2s ease;
+        border: 1px solid #e2e8f0;
+    }
+
+    .btn-admin:hover {
+        background: #e2e8f0;
+        transform: rotate(20deg);
+    }
+
+    .btn-admin:active {
+        transform: scale(0.9);
+    }
+
+    /* EMPTY */
+    .empty {
+        text-align: center;
+        padding: 40px;
+        color: #888;
+    }
+
+    /* FOOTER */
+    .footer {
+        text-align: center;
+        padding: 20px;
         border-radius: 15px;
-        margin-top: 15px;
+        background: #eef1f7;
+        font-weight: 500;
     }
 </style>
 
 <!-- HEADER -->
 <div class="header">
+
     <div class="logo">
-        <div class="logo-icon">⭐</div>
+        <div class="logo-icon">📋</div>
         <div>
             <strong>Tarefas Diárias</strong><br />
-            <small>@mes</small>
+            <small style="color:#777">@mes</small>
         </div>
     </div>
 
-    <div>
-        <strong>@nome</strong><br />
-        <small>Meta: R$ 50</small>
+    <div style="display:flex;align-items:center;gap:10px;">
+
+        <div style="text-align:right;">
+            <strong>@nome</strong><br />
+            <small style="color:#777">Meta: R$ 50</small>
+        </div>
+
+        <!-- BOTÃO ADMIN -->
+        <a href="/Admin" class="btn-admin" title="Gerenciar">
+            ⚙️
+        </a>
+
     </div>
+
 </div>
 
 <div class="container">
 
     <!-- PROGRESSO -->
     <div class="card">
+        <div class="progress-area">
 
-        <div class="progress-wrapper">
-            <div style="position:relative;width:180px;height:180px;">
+            <!-- CIRCULO -->
+            <div class="progress-box">
+                @{
+                    var radius = 70;
+                    var circumference = 2 * Math.PI * radius;
+                    var offset = circumference - (progresso / 100.0) * circumference;
+                }
 
                 <svg class="progress-ring" width="180" height="180">
-                    @{
-                        var radius = 70;
-                        var circumference = 2 * Math.PI * radius;
-                        var offset = circumference - (progresso / 100.0) * circumference;
-                    }
 
-                    <!-- Fundo transparente (trilha leve) -->
+                    <!-- trilha -->
                     <circle cx="90" cy="90" r="@radius"
                             stroke="rgba(0,0,0,0.08)"
                             stroke-width="14"
                             fill="none" />
 
-                    <!-- Progresso -->
+                    <!-- progresso -->
                     <circle cx="90" cy="90" r="@radius"
                             stroke="url(#grad)"
                             stroke-width="14"
@@ -177,7 +255,7 @@
                             stroke-linecap="round"
                             stroke-dasharray="@circumference"
                             stroke-dashoffset="@offset"
-                            style="transition: stroke-dashoffset 0.8s ease;" />
+                            style="transition: all .8s ease;" />
 
                     <defs>
                         <linearGradient id="grad">
@@ -187,62 +265,70 @@
                     </defs>
                 </svg>
 
-                <div class="progress-text" style="top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;">
-                    <div style="font-size:32px;font-weight:bold;color:#333;">
+                <div class="progress-text">
+                    <div style="font-size:32px;font-weight:bold;">
                         @progresso%
                     </div>
                     <div style="font-size:12px;color:#777;">da meta</div>
                 </div>
+            </div>
 
+            <!-- TEXTO + STATS -->
+            <div style="flex:1;">
+                <div class="title">
+                    @(pontos >= meta ? "🏆 Meta atingida!" : $"Faltam {faltam} pontos!")
+                </div>
+
+                <div class="subtitle">
+                    @(pontos >= meta ? $"Você ganhou R$ 50!" : $"Continue assim, {nome}!")
+                </div>
+
+                <div class="stats">
+                    <div class="stat warning">
+                        <strong>0 pts</strong><br />
+                        <small>@tarefasHoje tarefas hoje</small>
+                    </div>
+
+                    <div class="stat success">
+                        <strong>@pontos pts</strong><br />
+                        <small>de @meta</small>
+                    </div>
+                </div>
             </div>
         </div>
-
-        <h2 style="text-align:center;">
-            @(pontos >= meta ? "🏆 Meta atingida!" : $"Faltam {faltam} pontos")
-        </h2>
-
-        <p style="text-align:center;">
-            @(pontos >= meta ? "Você ganhou R$ 50 🎉" : $"Continue assim, {nome}!")
-        </p>
-
-        <div class="stats">
-            <div class="stat warning">
-                <strong>@pontos pts</strong><br />
-                <small>Hoje</small>
-            </div>
-
-            <div class="stat success">
-                <strong>@pontos pts</strong><br />
-                <small>Mês / @meta</small>
-            </div>
-        </div>
-
-        @if (pontos >= meta)
-        {
-            <div class="reward">
-                🎁 Recompensa desbloqueada: R$ 50
-            </div>
-        }
     </div>
 
     <!-- TAREFAS -->
     <div class="card">
-        <h2>Minhas Tarefas</h2>
+        <div class="tasks-header">
+            <h3>Minhas Tarefas</h3>
+            <small style="color:#777">@tarefasHoje/@Model.Count feitas hoje</small>
+        </div>
 
-        @foreach (var t in Model)
+        @if (!Model.Any())
         {
-            <div class="task @(t.Concluida ? "done" : "")">
-                <span>@t.Titulo (@t.Pontos pts)</span>
-
-                @if (!t.Concluida)
-                {
-                    <a class="btn" href="/Tarefas/Concluir/@t.Id">✔</a>
-                }
-                else
-                {
-                    <span>✅</span>
-                }
+            <div class="empty">
+                <p>Nenhuma tarefa cadastrada ainda.</p>
+                <p>Peça para o papai ou mamãe adicionar!</p>
             </div>
+        }
+        else
+        {
+            @foreach (var t in Model)
+            {
+                <div class="task @(t.Concluida ? "done" : "")">
+                    <span>@t.Icone @t.Titulo (@t.Pontos pts)</span>
+
+                    @if (!t.Concluida)
+                    {
+                        <a class="btn" href="/Tarefas/Concluir/@t.Id">✔</a>
+                    }
+                    else
+                    {
+                        <span>✅</span>
+                    }
+                </div>
+            }
         }
     </div>
 
@@ -250,19 +336,23 @@
     <div class="footer">
         @if (progresso >= 100)
         {
-            <span>🔥 Você é incrível!</span>
+            <span>🔥 Você é incrível! Continue assim!</span>
         }
         else if (progresso >= 75)
         {
-            <span>🚀 Quase lá!</span>
+            <span>🚀 Quase lá! Você está arrasando!</span>
         }
         else if (progresso >= 50)
         {
-            <span>👏 Muito bem!</span>
+            <span>👏 Muito bem! Mais da metade!</span>
+        }
+        else if (progresso >= 25)
+        {
+            <span>👍 Bom começo!</span>
         }
         else
         {
-            <span>💪 Vamos começar!</span>
+            <span>💪 Vamos lá! Complete suas tarefas!</span>
         }
     </div>
 

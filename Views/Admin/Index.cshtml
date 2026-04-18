@@ -56,13 +56,50 @@
     }
 
     .btn-primary {
-        background: linear-gradient(90deg,#4CAF50,#64B5F6);
+        background: #22c55e; 
         color: white;
+        border: none;
+        border-radius: 10px;
+        padding: 10px 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 10px rgba(34, 197, 94, 0.25);
+    }
+
+    .btn-primary:hover {
+        background: #16a34a; 
+        transform: translateY(-1px);
+        box-shadow: 0 6px 14px rgba(34, 197, 94, 0.3);
+    }
+
+    .btn-primary:active {
+        transform: scale(0.97);
     }
 
     .btn-danger {
-        background: #ff5252;
+        display: inline-block;
+        padding: 8px 14px;
+        border-radius: 10px;
+        background: #ef4444; 
         color: white;
+        font-weight: 600;
+        font-size: 13px;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 10px rgba(239, 68, 68, 0.25);
+    }
+
+    .btn-danger:hover {
+        background: #dc2626;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 14px rgba(239, 68, 68, 0.35);
+    }
+
+    .btn-danger:active {
+        transform: scale(0.95);
     }
 
     .task {
@@ -85,6 +122,29 @@
         height: 100%;
         background: linear-gradient(90deg,#4CAF50,#64B5F6);
     }
+
+    .btn-logout {
+        display: inline-block;
+        padding: 10px 18px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #ff4d4d, #ff6b6b);
+        color: white;
+        font-weight: 600;
+        font-size: 14px;
+        text-decoration: none;
+        box-shadow: 0 6px 15px rgba(255, 77, 77, 0.3);
+        transition: all 0.3s ease;
+    }
+
+    .btn-logout:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(255, 77, 77, 0.4);
+        opacity: 0.95;
+    }
+
+    .btn-logout:active {
+        transform: scale(0.95);
+    }
 </style>
 
 <!-- HEADER -->
@@ -94,7 +154,7 @@
         <small>Gerenciar tarefas</small>
     </div>
 
-    <a href="/Auth/Logout" class="btn-danger" style="padding:8px 12px;">Sair</a>
+    <a href="/Auth/Logout" class="btn-logout">Sair</a>
 </div>
 
 <div class="container">
@@ -133,9 +193,27 @@
 
                 <select name="icone">
                     <option>📚</option>
-                    <option>🪥</option>
+                    <option>📖</option>
+                    <option>☕​</option>
+                    <option>✏️</option>                   
+                    <option>🚿</option>
                     <option>🛏️</option>
+                    <option>💤</option>
+                    <option>🧸</option>
+                    <option>🎨</option>
+                    <option>🎵</option>
+                    <option>🧹</option>
+                    <option>👕</option>
+                    <option>🍎</option>
+                    <option>🍽️</option>
+                    <option>💧</option>
+                    <option>🤸🏽‍♀️​​</option>
                     <option>🏃</option>
+                    <option>🤝</option>
+                    <option>🙏</option>
+                    <option>📱</option>
+                    <option>🥪​</option>
+                    <option>🦷​</option>
                 </select>
             </div>
 
@@ -152,7 +230,7 @@
         @foreach (var t in Model)
         {
             <div class="task">
-                <span>@t.Titulo (@t.Pontos pts)</span>
+                <span>@t.Icone @t.Titulo (@t.Pontos pts)</span>
 
                 <div>
                     <a href="/Admin/Excluir/@t.Id" class="btn-danger">Excluir</a>
