@@ -1,0 +1,159 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Criar Conta - Tarefas Diárias</title>
+
+    <style>
+            body {
+                margin: 0;
+                height: 100vh;
+                background: linear-gradient(135deg, #6C63FF, #4CAF50);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            }
+
+            .container {
+                text-align: center;
+                color: white;
+                margin-bottom: 20px;
+            }
+
+            .container h1 {
+                margin: 0;
+                font-size: 28px;
+            }
+
+            .container p {
+                margin-top: 5px;
+                font-size: 14px;
+                opacity: 0.9;
+            }
+
+            .card {
+                background: white;
+                padding: 30px;
+                border-radius: 16px;
+                width: 340px;
+                box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+            }
+
+            .card h2 {
+                margin-bottom: 5px;
+            }
+
+            .card p {
+                font-size: 14px;
+                color: #666;
+                margin-bottom: 20px;
+            }
+
+            label {
+                display: block;
+                text-align: left;
+                font-size: 13px;
+                margin-top: 10px;
+                color: #555;
+            }
+
+            input {
+                width: 100%;
+                padding: 12px;
+                margin-top: 5px;
+                border-radius: 8px;
+                border: 1px solid #ddd;
+                font-size: 14px;
+            }
+
+            input:focus {
+                outline: none;
+                border-color: #6C63FF;
+            }
+
+            .hint {
+                font-size: 12px;
+                color: #999;
+                margin-top: 2px;
+            }
+
+            button {
+                width: 100%;
+                padding: 12px;
+                background: linear-gradient(90deg, #6C63FF, #4CAF50);
+                color: white;
+                border: none;
+                border-radius: 10px;
+                font-size: 16px;
+                cursor: pointer;
+                margin-top: 15px;
+            }
+
+            button:hover {
+                opacity: 0.9;
+            }
+
+            .footer {
+                margin-top: 15px;
+                font-size: 13px;
+                color: #666;
+                text-align: center;
+            }
+
+            .footer a {
+                color: #6C63FF;
+                text-decoration: none;
+                font-weight: bold;
+            }
+
+            .erro {
+                color: red;
+                font-size: 13px;
+                margin-bottom: 10px;
+            }
+    </style>
+</head>
+<body>
+
+    <div>
+        <div class="container">
+            <h1>🌟 Tarefas Diárias</h1>
+            <p>Crie sua conta para começar!</p>
+        </div>
+
+        <div class="card">
+            <h2>Criar Conta</h2>
+            <p>Preencha os dados para criar sua conta</p>
+
+            @if (ViewBag.Erro != null)
+            {
+                <div class="erro">@ViewBag.Erro</div>
+            }
+
+            <form method="post" asp-controller="Auth" asp-action="Cadastrar">
+
+                <label>Nome do filho(a)</label>
+                <input name="nomeFilho" placeholder="Ex: Maria" />
+
+                <label>Email do responsável</label>
+                <input name="email" placeholder="seu@email.com" />
+
+                <label>Senha</label>
+                <input type="password" name="senha" />
+                <div class="hint">Mínimo de 6 caracteres</div>
+
+                <button type="submit">Criar Conta</button>
+            </form>
+
+            <div class="footer">
+                Já tem uma conta? <a href="/Auth/Login">Entrar</a>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
