@@ -5,126 +5,152 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Criar Conta - Tarefas Diárias</title>
+    <title>Criar Conta - Tarefas da Estrela</title>
 
     <style>
-            body {
-                margin: 0;
-                height: 100vh;
-                background: linear-gradient(135deg, #6C63FF, #4CAF50);
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            }
+        body {
+            margin: 0;
+            height: 100vh;
+            background: #f3f4f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', sans-serif;
+        }
 
-            .container {
-                text-align: center;
-                color: white;
-                margin-bottom: 20px;
-            }
+        .wrapper {
+            text-align: center;
+        }
 
-            .container h1 {
-                margin: 0;
-                font-size: 28px;
-            }
+        /* LOGO */
+        .logo {
+            margin-bottom: 20px;
+        }
 
-            .container p {
-                margin-top: 5px;
-                font-size: 14px;
-                opacity: 0.9;
-            }
+        .logo-icon {
+            width: 60px;
+            height: 60px;
+            margin: auto;
+            border-radius: 16px;
+            background: #16a34a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: white;
+        }
 
-            .card {
-                background: white;
-                padding: 30px;
-                border-radius: 16px;
-                width: 340px;
-                box-shadow: 0 15px 30px rgba(0,0,0,0.2);
-            }
+        .title {
+            font-size: 22px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
 
-            .card h2 {
-                margin-bottom: 5px;
-            }
+        .subtitle {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 25px;
+        }
 
-            .card p {
-                font-size: 14px;
-                color: #666;
-                margin-bottom: 20px;
-            }
+        /* CARD */
+        .card {
+            background: #fff;
+            padding: 25px;
+            border-radius: 16px;
+            width: 340px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            border: 1px solid #e5e7eb;
+            text-align: left;
+        }
 
-            label {
-                display: block;
-                text-align: left;
-                font-size: 13px;
-                margin-top: 10px;
-                color: #555;
-            }
+        .card h2 {
+            margin-bottom: 5px;
+        }
 
-            input {
-                width: 100%;
-                padding: 12px;
-                margin-top: 5px;
-                border-radius: 8px;
-                border: 1px solid #ddd;
-                font-size: 14px;
-            }
+        .card p {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 15px;
+        }
 
-            input:focus {
-                outline: none;
-                border-color: #6C63FF;
-            }
+        label {
+            font-size: 13px;
+            color: #444;
+        }
 
-            .hint {
-                font-size: 12px;
-                color: #999;
-                margin-top: 2px;
-            }
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 5px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            border: 1px solid #e5e7eb;
+            background: #eef2f7;
+            font-size: 14px;
+        }
 
-            button {
-                width: 100%;
-                padding: 12px;
-                background: linear-gradient(90deg, #6C63FF, #4CAF50);
-                color: white;
-                border: none;
-                border-radius: 10px;
-                font-size: 16px;
-                cursor: pointer;
-                margin-top: 15px;
-            }
+        input:focus {
+            outline: none;
+            border-color: #16a34a;
+            background: #fff;
+        }
 
-            button:hover {
-                opacity: 0.9;
-            }
+        .hint {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 10px;
+        }
 
-            .footer {
-                margin-top: 15px;
-                font-size: 13px;
-                color: #666;
-                text-align: center;
-            }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #16a34a;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            cursor: pointer;
+            margin-top: 5px;
+        }
 
-            .footer a {
-                color: #6C63FF;
-                text-decoration: none;
-                font-weight: bold;
-            }
+        button:hover {
+            background: #15803d;
+        }
 
-            .erro {
-                color: red;
-                font-size: 13px;
-                margin-bottom: 10px;
-            }
+        .footer {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .footer a {
+            color: #16a34a;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .erro {
+            color: red;
+            font-size: 13px;
+            margin-bottom: 10px;
+            text-align: center;
+        }
     </style>
 </head>
+
 <body>
 
-    <div>
-        <div class="container">
-            <h1>🌟 Tarefas Diárias</h1>
-            <p>Crie sua conta para começar!</p>
+    <div class="wrapper">
+
+        <!-- LOGO -->
+        <div class="logo">
+            <div class="logo-icon">⭐</div>
+            <div class="title">Tarefas Diárias</div>
+            <div class="subtitle">Crie sua conta para começar!</div>
         </div>
 
+        <!-- CARD -->
         <div class="card">
             <h2>Criar Conta</h2>
             <p>Preencha os dados para criar sua conta</p>
@@ -143,16 +169,18 @@
                 <input name="email" placeholder="seu@email.com" />
 
                 <label>Senha</label>
-                <input type="password" name="senha" />
+                <input type="password" name="senha" placeholder="••••••••" />
                 <div class="hint">Mínimo de 6 caracteres</div>
 
                 <button type="submit">Criar Conta</button>
             </form>
 
             <div class="footer">
-                Já tem uma conta? <a href="/Auth/Login">Entrar</a>
+                Já tem uma conta?
+                <a href="/Auth/Login">Entrar</a>
             </div>
         </div>
+
     </div>
 
 </body>
