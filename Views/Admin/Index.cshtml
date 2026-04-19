@@ -212,6 +212,40 @@
     .btn-logout:active {
         transform: scale(0.95);
     }
+
+    /* HEADER DO CARD */
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+    /* BOTÃO RESET */
+    .btn-reset {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px;
+        border-radius: 10px;
+        border: 1px solid #e2e8f0;
+        background: #f8fafc;
+        color: #555;
+        font-size: 13px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    /* HOVER */
+    .btn-reset:hover {
+        background: #e2e8f0;
+        transform: scale(1.05);
+    }
+
+    /* CLICK */
+    .btn-reset:active {
+        transform: scale(0.95);
+    }
 </style>
 
 <!-- HEADER -->
@@ -245,13 +279,24 @@
 
     <!-- PROGRESSO -->
     <div class="card">
-        <h2>📊 Progresso do mês</h2>
 
+        <!-- HEADER DO CARD -->
+        <div class="card-header">
+            <h2>📊 Progresso do mês</h2>
+
+            <button class="btn-reset" onclick="confirmarReset()">
+                <span class="icon-reset">⟲</span>
+                Resetar mês
+            </button>
+        </div>
+
+        <!-- BARRA -->
         <div class="progress-bar">
-            <div class="progress-fill" style="width:@(progresso)%"></div>
+            <div class="progress-fill" style="width:@progresso%"></div>
         </div>
 
         <p>@pontos / @meta pontos</p>
+
     </div>
 
     <!-- CRIAR TAREFA -->
@@ -314,3 +359,42 @@
     </div>
 
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    var pontosAtuais = @pontos;
+    function confirmarReset() {
+
+        // 🚫 NADA PRA RESETAR
+        if (pontosAtuais === 0) {
+            Swal.fire({
+                icon: 'info',
+                title: 'Nada para resetar 🙂',
+                text: 'Ainda não há tarefas concluídas neste mês.',
+                confirmButtonColor: '#6C63FF',
+                background: '#fff',
+                borderRadius: '15px'
+            });
+            return;
+        }
+
+        // ✅ CONFIRMAÇÃO NORMAL
+        Swal.fire({
+            title: 'Resetar progresso?',
+            text: "Todos os pontos serão zerados!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#4CAF50',
+            cancelButtonColor: '#aaa',
+            confirmButtonText: 'Sim, resetar',
+            cancelButtonText: 'Cancelar',
+            background: '#fff',
+            borderRadius: '15px'
+        }).then((result) => {
+        if (result.isConfirmed) {
+            window.location.href = '/Admin/ResetarMes';
+            }
+        });
+    }
+</script>

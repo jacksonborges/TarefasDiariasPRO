@@ -39,4 +39,18 @@ public class AdminController : Controller
 
         return RedirectToAction("Index");
     }
+
+    public IActionResult ResetarMes()
+    {
+        var tarefas = _ctx.Tarefas.ToList();
+
+        foreach (var t in tarefas)
+        {
+            t.Concluida = false;
+        }
+
+        _ctx.SaveChanges();
+
+        return RedirectToAction("Index");
+    }
 }
