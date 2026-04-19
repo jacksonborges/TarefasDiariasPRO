@@ -7,8 +7,8 @@ using TarefasDiariasPRO.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddDbContext<AppDbContext>(opt =>
-    opt.UseInMemoryDatabase("db"));
+//builder.Services.AddDbContext<AppDbContext>(opt =>
+//    opt.UseInMemoryDatabase("db"));
 
 builder.Services.AddAuthentication("CookieAuth")
     .AddCookie("CookieAuth", options =>
