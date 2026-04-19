@@ -3,7 +3,8 @@
 @{
     var pontos = Model.Where(t => t.Concluida).Sum(t => t.Pontos);
     var meta = 500;
-    var progresso = (int)((pontos * 100.0) / meta);
+    var progresso = meta > 0 ? (int)((pontos * 100.0) / meta) : 0;
+    progresso = Math.Min(progresso, 100);
 }
 
 <style>
@@ -223,7 +224,7 @@
         <h2>📊 Progresso do mês</h2>
 
         <div class="progress-bar">
-            <div class="progress-fill" style="width:@progresso%"></div>
+            <div class="progress-fill" style="width:@(progresso)%"></div>
         </div>
 
         <p>@pontos / @meta pontos</p>
