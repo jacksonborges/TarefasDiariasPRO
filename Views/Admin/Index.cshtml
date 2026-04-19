@@ -3,7 +3,8 @@
 @{
     var pontos = Model.Where(t => t.Concluida).Sum(t => t.Pontos);
     var meta = 500;
-    var progresso = (int)((pontos * 100.0) / meta);
+    var progresso = meta > 0 ? (int)((pontos * 100.0) / meta) : 0;
+    progresso = Math.Min(progresso, 100);
 }
 
 <style>
@@ -11,7 +12,7 @@
         margin: 0;
         font-family: 'Segoe UI', sans-serif;
         background: #f6f7fb;
-    }
+    }   
 
     .header {
         display: flex;
@@ -19,6 +20,24 @@
         padding: 15px 20px;
         background: white;
         border-bottom: 1px solid #eee;
+        align-items: center;
+    }
+
+    /* agrupa botão + texto */
+    .header-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    /* texto mais organizado */
+    .header-text strong {
+        font-size: 16px;
+    }
+
+    .header-text small {
+        color: #777;
+        font-size: 12px;
     }
 
     .container {
@@ -123,6 +142,54 @@
         background: linear-gradient(90deg,#4CAF50,#64B5F6);
     }
 
+    .btn-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: #f1f5f9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        text-decoration: none;
+        color: #555;
+        border: 1px solid #e2e8f0;
+        transition: all 0.2s ease;
+    }
+
+    .btn-icon:hover {
+        background: #e2e8f0;
+        transform: translateX(-3px); /* efeito de voltar */
+    }
+
+    .btn-icon:active {
+        transform: scale(0.9);
+    }
+
+    .btn-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: #f1f5f9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        text-decoration: none;
+        color: #555;
+        border: 1px solid #e2e8f0;
+        transition: all 0.2s ease;
+    }
+
+    .btn-icon:hover {
+        background: #e2e8f0;
+        transform: translateX(-3px); /* efeito de voltar */
+    }
+
+    .btn-icon:active {
+        transform: scale(0.9);
+    }
+
     .btn-logout {
         display: inline-block;
         padding: 10px 18px;
@@ -145,16 +212,56 @@
     .btn-logout:active {
         transform: scale(0.95);
     }
+
+    /* HEADER DO CARD */
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+    /* BOTÃO RESET */
+    .btn-reset {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px;
+        border-radius: 10px;
+        border: 1px solid #e2e8f0;
+        background: #f8fafc;
+        color: #555;
+        font-size: 13px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    /* HOVER */
+    .btn-reset:hover {
+        background: #e2e8f0;
+        transform: scale(1.05);
+    }
+
+    /* CLICK */
+    .btn-reset:active {
+        transform: scale(0.95);
+    }
 </style>
 
 <!-- HEADER -->
 <div class="header">
-    <div>
-        <strong>👨‍👩‍👧 Painel dos Pais</strong><br />
-        <small>Gerenciar tarefas</small>
-    </div>
 
+    <div class="header-left">
+        <a href="/Tarefas" class="btn-icon" title="Voltar">⬅</a>
+
+        <div class="header-text">
+            <strong>👨‍👩‍👧 Painel dos Pais</strong><br />
+            <small>Gerenciar tarefas</small>
+        </div>
+    </div>
+   
     <a href="/Auth/Logout" class="btn-logout">Sair</a>
+
 </div>
 
 <div class="container">
@@ -172,13 +279,24 @@
 
     <!-- PROGRESSO -->
     <div class="card">
-        <h2>📊 Progresso do mês</h2>
 
+        <!-- HEADER DO CARD -->
+        <div class="card-header">
+            <h2>📊 Progresso do mês</h2>
+
+            <button class="btn-reset" onclick="confirmarReset()">
+                <span class="icon-reset">⟲</span>
+                Resetar mês
+            </button>
+        </div>
+
+        <!-- BARRA -->
         <div class="progress-bar">
             <div class="progress-fill" style="width:@progresso%"></div>
         </div>
 
         <p>@pontos / @meta pontos</p>
+
     </div>
 
     <!-- CRIAR TAREFA -->
@@ -241,3 +359,42 @@
     </div>
 
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    var pontosAtuais = @pontos;
+    function confirmarReset() {
+
+        // 🚫 NADA PRA RESETAR
+        if (pontosAtuais === 0) {
+            Swal.fire({
+                icon: 'info',
+                title: 'Nada para resetar 🙂',
+                text: 'Ainda não há tarefas concluídas neste mês.',
+                confirmButtonColor: '#6C63FF',
+                background: '#fff',
+                borderRadius: '15px'
+            });
+            return;
+        }
+
+        // ✅ CONFIRMAÇÃO NORMAL
+        Swal.fire({
+            title: 'Resetar progresso?',
+            text: "Todos os pontos serão zerados!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#4CAF50',
+            cancelButtonColor: '#aaa',
+            confirmButtonText: 'Sim, resetar',
+            cancelButtonText: 'Cancelar',
+            background: '#fff',
+            borderRadius: '15px'
+        }).then((result) => {
+        if (result.isConfirmed) {
+            window.location.href = '/Admin/ResetarMes';
+            }
+        });
+    }
+</script>
