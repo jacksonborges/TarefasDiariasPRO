@@ -5,7 +5,7 @@
     var meta = 500;
     var progresso = (int)((pontos * 100.0) / meta);
     var faltam = meta - pontos;
-    var nome = "Ana Sophia";
+    var nome = ViewBag.NomeFilho;
     var mes = DateTime.Now.ToString("MMMM 'de' yyyy", new System.Globalization.CultureInfo("pt-BR"));
     var tarefasHoje = Model.Count(t => t.Concluida);
 }
