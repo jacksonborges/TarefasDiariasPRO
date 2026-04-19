@@ -19,7 +19,15 @@ namespace TarefasDiariasPRO.Controllers
 
         public IActionResult Index()
         {
-            return View(_ctx.Tarefas.ToList());
+            var email = User.Identity.Name;
+
+            var usuario = _ctx.Usuarios.FirstOrDefault(u => u.Email == email);
+
+            var tarefas = _ctx.Tarefas.ToList();
+
+            ViewBag.NomeFilho = usuario?.NomeFilho ?? "Criança";
+
+            return View(tarefas);
         }
 
         [HttpPost]
