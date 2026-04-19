@@ -8,5 +8,7 @@ namespace TarefasDiariasPRO.Models
         public int Pontos { get; set; }
         public bool Concluida { get; set; }
         public string Icone { get; set; }
+        public int UsuarioId { get; set; }
+        public Usuario Usuario { get; set; }
     }
 }
