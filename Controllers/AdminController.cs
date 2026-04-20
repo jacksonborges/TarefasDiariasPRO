@@ -14,7 +14,18 @@ public class AdminController : Controller
 
     public IActionResult Index()
     {
-        return View(_ctx.Tarefas.ToList());
+        var email = User.Identity.Name;
+
+        var usuario = _ctx.Usuarios.FirstOrDefault(u => u.Email == email);
+
+        if (usuario == null)
+            return RedirectToAction("Login", "Auth");
+
+        var tarefas = _ctx.Tarefas
+            .Where(t => t.UsuarioId == usuario.Id && !t.Excluido)
+            .ToList();
+
+        return View(tarefas);
     }
 
     [HttpPost]
@@ -40,20 +51,31 @@ public class AdminController : Controller
 
     public IActionResult Excluir(int id)
     {
-        var t = _ctx.Tarefas.Find(id);
-        _ctx.Tarefas.Remove(t);
-        _ctx.SaveChanges();
+        var tarefa = _ctx.Tarefas.Find(id);
+
+        if (tarefa != null)
+        {
+            tarefa.Excluido = true;
+            _ctx.SaveChanges();
+        }
 
         return RedirectToAction("Index");
     }
 
     public IActionResult ResetarMes()
     {
-        var tarefas = _ctx.Tarefas.ToList();
+        var email = User.Identity.Name;
+
+        var usuario = _ctx.Usuarios.FirstOrDefault(u => u.Email == email);
+
+        var tarefas = _ctx.Tarefas
+            .Where(t => t.UsuarioId == usuario.Id && !t.Excluido)
+            .ToList();
 
         foreach (var t in tarefas)
         {
             t.Concluida = false;
+            t.DataConclusao = null; // 🔥 importante também resetar data
         }
 
         _ctx.SaveChanges();
