@@ -23,9 +23,14 @@ namespace TarefasDiariasPRO.Controllers
 
             var usuario = _ctx.Usuarios.FirstOrDefault(u => u.Email == email);
 
-            var tarefas = _ctx.Tarefas.ToList();
+            if (usuario == null)
+                return RedirectToAction("Login", "Auth");
 
-            ViewBag.NomeFilho = usuario?.NomeFilho ?? "Criança";
+            var tarefas = _ctx.Tarefas
+                .Where(t => t.UsuarioId == usuario.Id)
+                .ToList();
+
+            ViewBag.NomeFilho = usuario.NomeFilho;
 
             return View(tarefas);
         }

@@ -18,16 +18,23 @@ public class AdminController : Controller
     }
 
     [HttpPost]
-    public IActionResult Criar(string icone, string titulo, int pontos)
+    public IActionResult Criar(string titulo, int pontos, string icone)
     {
-        _ctx.Tarefas.Add(new Tarefa
-        {
-            Icone = icone,
-            Titulo = titulo,
-            Pontos = pontos
-        });
+        var email = User.Identity.Name;
 
+        var usuario = _ctx.Usuarios.FirstOrDefault(u => u.Email == email);
+
+        var tarefa = new Tarefa
+        {
+            Titulo = titulo,
+            Pontos = pontos,
+            Icone = icone,
+            UsuarioId = usuario.Id
+        };
+
+        _ctx.Tarefas.Add(tarefa);
         _ctx.SaveChanges();
+
         return RedirectToAction("Index");
     }
 
