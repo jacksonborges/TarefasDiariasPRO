@@ -1,6 +1,7 @@
 
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System;
 using System.Linq;
 using TarefasDiariasPRO.Data;
 using TarefasDiariasPRO.Models;
@@ -23,9 +24,16 @@ namespace TarefasDiariasPRO.Controllers
 
             var usuario = _ctx.Usuarios.FirstOrDefault(u => u.Email == email);
 
-            var tarefas = _ctx.Tarefas.ToList();
+            if (usuario == null)
+                return RedirectToAction("Login", "Auth");
 
-            ViewBag.NomeFilho = usuario?.NomeFilho ?? "Criança";
+            var hoje = DateTime.Today;
+
+            var tarefas = _ctx.Tarefas
+                .Where(t => t.UsuarioId == usuario.Id)
+                .ToList();           
+
+            ViewBag.NomeFilho = usuario.NomeFilho;
 
             return View(tarefas);
         }
@@ -42,6 +50,7 @@ namespace TarefasDiariasPRO.Controllers
         {
             var t = _ctx.Tarefas.Find(id);
             t.Concluida = true;
+            t.DataConclusao = DateTime.Now;
             _ctx.SaveChanges();
             return RedirectToAction("Index");
         }

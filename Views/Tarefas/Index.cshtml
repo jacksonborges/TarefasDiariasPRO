@@ -7,7 +7,9 @@
     var faltam = meta - pontos;
     var nome = ViewBag.NomeFilho;
     var mes = DateTime.Now.ToString("MMMM 'de' yyyy", new System.Globalization.CultureInfo("pt-BR"));
-    var tarefasHoje = Model.Count(t => t.Concluida);
+    var hoje = DateTime.Today;
+    var tarefasHoje = Model.Count(t => t.Concluida && t.DataConclusao.HasValue && t.DataConclusao.Value.Date == hoje);
+    var pontosHoje = Model.Where(t => t.Concluida && t.DataConclusao.HasValue && t.DataConclusao.Value.Date == hoje).Sum(t => t.Pontos);
 }
 
 <style>
@@ -84,6 +86,10 @@
         height: 180px;
     }
 
+    .progress-circle {
+        transition: all 0.8s ease;
+    }
+
     .progress-text {
         position: absolute;
         top: 50%;
@@ -149,12 +155,29 @@
     }
 
     /* BUTTONS */
-    .btn {
-        background: #4CAF50;
-        color: white;
-        border-radius: 8px;
-        padding: 5px 10px;
+    .btn-check {
+        border-radius: 10px;
+        padding: 6px 12px;
         text-decoration: none;
+        font-weight: bold;
+        transition: all 0.2s ease;
+    }
+
+    /* NÃO CONCLUÍDA (vermelho) */
+    .btn-pendente {
+        background: #ef4444;
+        color: white;
+    }
+
+        .btn-pendente:hover {
+            background: #dc2626;
+            transform: scale(1.05);
+        }
+
+    /* CONCLUÍDA (verde) */
+    .btn-concluida {
+        background: #22c55e;
+        color: white;
     }
 
     .btn-admin {
@@ -234,36 +257,44 @@
             <!-- CIRCULO -->
             <div class="progress-box">
                 @{
+                    var progressoCirculo = meta > 0 ? (int)((pontos * 100.0) / meta) : 0;
+                    progressoCirculo = Math.Min(progressoCirculo, 100);
                     var radius = 70;
-                    var circumference = 2 * Math.PI * radius;
-                    var offset = circumference - (progresso / 100.0) * circumference;
+                    var circumference = 2 * Math.PI * radius;                  
+                    var dash = (progresso / 100.0) * circumference;
                 }
 
-                <svg class="progress-ring" width="180" height="180">
+                <div class="progress-box">
+                    <svg class="progress-ring" width="180" height="180">
+                      
+                        <circle cx="90" cy="90" r="@radius"
+                                stroke="#eee"
+                                stroke-width="14"
+                                fill="none" />
 
-                    <!-- trilha -->
-                    <circle cx="90" cy="90" r="@radius"
-                            stroke="rgba(0,0,0,0.08)"
-                            stroke-width="14"
-                            fill="none" />
+                        <circle cx="90" cy="90" r="@radius"
+                                stroke="url(#grad)"
+                                stroke-width="14"
+                                fill="none"
+                                stroke-linecap="round"
+                                stroke-dasharray="@dash @circumference"
+                                class="progress-circle" />
 
-                    <!-- progresso -->
-                    <circle cx="90" cy="90" r="@radius"
-                            stroke="url(#grad)"
-                            stroke-width="14"
-                            fill="none"
-                            stroke-linecap="round"
-                            stroke-dasharray="@circumference"
-                            stroke-dashoffset="@offset"
-                            style="transition: all .8s ease;" />
+                        <defs>
+                            <linearGradient id="grad">
+                                <stop offset="0%" stop-color="#4CAF50" />
+                                <stop offset="100%" stop-color="#64B5F6" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
 
-                    <defs>
-                        <linearGradient id="grad">
-                            <stop offset="0%" stop-color="#4CAF50" />
-                            <stop offset="100%" stop-color="#64B5F6" />
-                        </linearGradient>
-                    </defs>
-                </svg>
+                    <div class="progress-text">
+                        <div style="font-size:32px;font-weight:bold;">
+                            @progresso%
+                        </div>
+                        <div style="font-size:12px;color:#777;">da meta</div>
+                    </div>
+                </div>
 
                 <div class="progress-text">
                     <div style="font-size:32px;font-weight:bold;">
@@ -285,7 +316,7 @@
 
                 <div class="stats">
                     <div class="stat warning">
-                        <strong>0 pts</strong><br />
+                        <strong>@pontosHoje</strong><br />
                         <small>@tarefasHoje tarefas hoje</small>
                     </div>
 
@@ -321,11 +352,13 @@
 
                     @if (!t.Concluida)
                     {
-                        <a class="btn" href="/Tarefas/Concluir/@t.Id">✔</a>
+                        <a class="btn-check btn-pendente" href="/Tarefas/Concluir/@t.Id">
+                            ✖
+                        </a>
                     }
                     else
                     {
-                        <span>✅</span>
+                        <span class="btn-check btn-concluida">✔</span>
                     }
                 </div>
             }
