@@ -11,6 +11,7 @@ namespace TarefasDiariasPRO.Models
         public bool Concluida { get; set; }
         public string Icone { get; set; }
         public DateTime? DataConclusao { get; set; }
+        public bool Excluido { get; set; }
         public int UsuarioId { get; set; }
         public Usuario Usuario { get; set; }
     }

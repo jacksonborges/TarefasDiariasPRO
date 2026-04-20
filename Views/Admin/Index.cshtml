@@ -75,21 +75,22 @@
     }
 
     .btn-primary {
-        background: #22c55e; 
+        background: linear-gradient(90deg,#4CAF50,#22c55e);
         color: white;
         border: none;
         border-radius: 10px;
         padding: 10px 16px;
         font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
         cursor: pointer;
         transition: all 0.2s ease;
-        box-shadow: 0 4px 10px rgba(34, 197, 94, 0.25);
     }
 
     .btn-primary:hover {
-        background: #16a34a; 
-        transform: translateY(-1px);
-        box-shadow: 0 6px 14px rgba(34, 197, 94, 0.3);
+        transform: scale(1.05);
+        opacity: 0.95;
     }
 
     .btn-primary:active {
@@ -213,14 +214,6 @@
         transform: scale(0.95);
     }
 
-    /* HEADER DO CARD */
-    .card-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 15px;
-    }
-
     /* BOTÃO RESET */
     .btn-reset {
         display: flex;
@@ -235,6 +228,29 @@
         cursor: pointer;
         transition: all 0.2s ease;
     }
+
+    .btn-danger {
+        background: #fee2e2;
+        color: #dc2626;
+        padding: 8px 14px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.2s ease;
+    }
+
+    .btn-danger:hover {
+        background: #fecaca;
+        transform: scale(1.05);
+    }
+
+    /* HEADER DO CARD */
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }    
 
     /* HOVER */
     .btn-reset:hover {
@@ -303,7 +319,7 @@
     <div class="card">
         <h2>➕ Nova tarefa</h2>
 
-        <form method="post" action="/Admin/Criar">
+        <form id="formTarefa" method="post" action="/Admin/Criar">
 
             <div class="grid">
                 <input name="titulo" placeholder="Nome da tarefa" />
@@ -337,10 +353,12 @@
             </div>
 
             <br />
-            <button class="btn-primary">Salvar</button>
+            <button class="btn-primary">
+                💾 Salvar
+            </button>
 
         </form>
-    </div>
+    </div>        
 
     <!-- LISTA -->
     <div class="card">
@@ -352,22 +370,97 @@
                 <span>@t.Icone @t.Titulo (@t.Pontos pts)</span>
 
                 <div>
-                    <a href="/Admin/Excluir/@t.Id" class="btn-danger">Excluir</a>
+                    <a href="#" class="btn-danger btn-excluir" data-id="@t.Id">
+                        🗑️ Excluir
+                    </a>
                 </div>
             </div>
         }
 
     </div>
-
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <script>
+  
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const form = document.getElementById("formTarefa");
+
+        if (form) {
+            form.addEventListener("submit", function (e) {
+
+                const titulo = document.querySelector("input[name='titulo']").value.trim();
+                const pontos = document.querySelector("input[name='pontos']").value.trim();
+                const icone = document.querySelector("select[name='icone']").value;
+             
+                if (!titulo || !pontos || !icone) {
+                    e.preventDefault();
+                    mostrarAlerta('warning', 'Oops! 😅', 'Preencha todos os campos antes de salvar!');
+                    return;
+                }
+             
+                if (parseInt(pontos) <= 0) {
+                    e.preventDefault();
+                    mostrarAlerta('error', 'Pontos inválidos 🚫', 'Os pontos devem ser maior que zero!');
+                    return;
+                }
+
+            });
+        }
+    });
+   
+    function mostrarAlerta(icon, title, text) {
+        Swal.fire({
+            icon: icon,
+            title: title,
+            text: text,
+            confirmButtonText: 'Ok',
+            background: '#f9fafc',
+            color: '#333',
+            confirmButtonColor: icon === 'error' ? '#ef4444' : '#4CAF50'
+        });
+    }
+
+    document.querySelectorAll(".btn-excluir").forEach(btn => {
+        btn.addEventListener("click", function (e) {
+            e.preventDefault();
+
+            const id = this.getAttribute("data-id");
+
+            Swal.fire({
+                title: 'Tem certeza? 😬',
+                text: "Essa tarefa será excluída!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ef4444',
+                cancelButtonColor: '#9ca3af',
+                confirmButtonText: 'Sim, excluir!',
+                cancelButtonText: 'Cancelar',
+                background: '#f9fafc'
+            }).then((result) => {
+                if (result.isConfirmed) {
+               
+                    Swal.fire({
+                        title: 'Excluindo... 🗑️',
+                        timer: 800,
+                        showConfirmButton: false,
+                        background: '#fff'
+                    });
+
+                    setTimeout(() => {
+                     window.location.href = '/Admin/Excluir/' + id;
+                    }, 700);
+                }
+            });
+        });
+    });
+   
     var pontosAtuais = @pontos;
+
     function confirmarReset() {
 
-        // 🚫 NADA PRA RESETAR
         if (pontosAtuais === 0) {
             Swal.fire({
                 icon: 'info',
@@ -380,10 +473,9 @@
             return;
         }
 
-        // ✅ CONFIRMAÇÃO NORMAL
         Swal.fire({
             title: 'Resetar progresso?',
-            text: "Todos os pontos serão zerados!",
+            text: 'Todos os pontos serão zerados!',
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#4CAF50',
@@ -393,7 +485,7 @@
             background: '#fff',
             borderRadius: '15px'
         }).then((result) => {
-        if (result.isConfirmed) {
+            if (result.isConfirmed) {
             window.location.href = '/Admin/ResetarMes';
             }
         });

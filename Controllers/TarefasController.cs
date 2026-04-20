@@ -30,8 +30,8 @@ namespace TarefasDiariasPRO.Controllers
             var hoje = DateTime.Today;
 
             var tarefas = _ctx.Tarefas
-                .Where(t => t.UsuarioId == usuario.Id)
-                .ToList();           
+                .Where(t => t.UsuarioId == usuario.Id && !t.Excluido)
+                .ToList();
 
             ViewBag.NomeFilho = usuario.NomeFilho;
 
