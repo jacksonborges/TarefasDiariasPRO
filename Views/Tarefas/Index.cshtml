@@ -149,12 +149,29 @@
     }
 
     /* BUTTONS */
-    .btn {
-        background: #4CAF50;
-        color: white;
-        border-radius: 8px;
-        padding: 5px 10px;
+    .btn-check {
+        border-radius: 10px;
+        padding: 6px 12px;
         text-decoration: none;
+        font-weight: bold;
+        transition: all 0.2s ease;
+    }
+
+    /* NÃO CONCLUÍDA (vermelho) */
+    .btn-pendente {
+        background: #ef4444;
+        color: white;
+    }
+
+        .btn-pendente:hover {
+            background: #dc2626;
+            transform: scale(1.05);
+        }
+
+    /* CONCLUÍDA (verde) */
+    .btn-concluida {
+        background: #22c55e;
+        color: white;
     }
 
     .btn-admin {
@@ -321,11 +338,13 @@
 
                     @if (!t.Concluida)
                     {
-                        <a class="btn" href="/Tarefas/Concluir/@t.Id">✔</a>
+                        <a class="btn-check btn-pendente" href="/Tarefas/Concluir/@t.Id">
+                            ✖
+                        </a>
                     }
                     else
                     {
-                        <span>✅</span>
+                        <span class="btn-check btn-concluida">✔</span>
                     }
                 </div>
             }
