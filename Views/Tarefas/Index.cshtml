@@ -7,7 +7,9 @@
     var faltam = meta - pontos;
     var nome = ViewBag.NomeFilho;
     var mes = DateTime.Now.ToString("MMMM 'de' yyyy", new System.Globalization.CultureInfo("pt-BR"));
-    var tarefasHoje = Model.Count(t => t.Concluida);
+    var hoje = DateTime.Today;
+    var tarefasHoje = Model.Count(t => t.Concluida && t.DataConclusao.HasValue && t.DataConclusao.Value.Date == hoje);
+    var pontosHoje = Model.Where(t => t.Concluida && t.DataConclusao.HasValue && t.DataConclusao.Value.Date == hoje).Sum(t => t.Pontos);
 }
 
 <style>
@@ -314,7 +316,7 @@
 
                 <div class="stats">
                     <div class="stat warning">
-                        <strong>0 pts</strong><br />
+                        <strong>@pontosHoje</strong><br />
                         <small>@tarefasHoje tarefas hoje</small>
                     </div>
 
