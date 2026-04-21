@@ -98,27 +98,113 @@
     }
 
     .btn-danger {
-        display: inline-block;
-        padding: 8px 14px;
-        border-radius: 10px;
-        background: #ef4444; 
+        background: linear-gradient(90deg, #ef4444, #dc2626);
         color: white;
-        font-weight: 600;
-        font-size: 13px;
-        text-decoration: none;
         border: none;
+        border-radius: 10px;
+        padding: 10px 16px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
         cursor: pointer;
-        transition: all 0.2s ease;
-        box-shadow: 0 4px 10px rgba(239, 68, 68, 0.25);
+        transition: all 0.2s ease;       
     }
 
     .btn-danger:hover {
-        background: #dc2626;
-        transform: translateY(-1px);
-        box-shadow: 0 6px 14px rgba(239, 68, 68, 0.35);
+        transform: scale(1.05);
+        opacity: 0.95;
+        background: #fecaca;
+        transform: scale(1.05);      
     }
 
     .btn-danger:active {
+        transform: scale(0.97);
+    }
+
+    .btn-danger {
+        background: #fee2e2;
+        color: #dc2626;
+        padding: 8px 14px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.2s ease;
+    } 
+    
+    .btn-secondary {
+        background: linear-gradient(90deg, #f8fafc, #f1f5f9);
+        color: #475569;
+        border: none;
+        border-radius: 10px;
+        padding: 10px 16px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+        text-decoration: none; /* REMOVE A LINHA */
+    }
+
+    .btn-secondary:hover {
+        transform: scale(1.05);
+        opacity: 0.95;
+        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.10);
+        text-decoration: none; /* garante que não volte */
+    }
+
+    .btn-logout {
+        background: linear-gradient(90deg, #f87171, #ef4444);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        padding: 10px 16px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 10px rgba(239, 68, 68, 0.25);
+        text-decoration: none;
+    }
+
+    .btn-logout:hover {
+        transform: scale(1.05);
+        opacity: 0.95;
+        box-shadow: 0 6px 14px rgba(239, 68, 68, 0.35);
+        text-decoration: none;
+    }
+
+    .btn-logout:active {
+        transform: scale(0.95);
+    }
+
+    .btn-reset {
+        background: linear-gradient(90deg, #60a5fa, #3b82f6);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        padding: 10px 16px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 10px rgba(59, 130, 246, 0.25);
+    }
+
+    .btn-reset:hover {
+        transform: scale(1.05);
+        opacity: 0.95;
+        box-shadow: 0 6px 14px rgba(59, 130, 246, 0.35);
+    }
+
+    /* CLICK */
+    .btn-reset:active {
         transform: scale(0.95);
     }
 
@@ -141,108 +227,7 @@
     .progress-fill {
         height: 100%;
         background: linear-gradient(90deg,#4CAF50,#64B5F6);
-    }
-
-    .btn-icon {
-        width: 40px;
-        height: 40px;
-        border-radius: 12px;
-        background: #f1f5f9;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 18px;
-        text-decoration: none;
-        color: #555;
-        border: 1px solid #e2e8f0;
-        transition: all 0.2s ease;
-    }
-
-    .btn-icon:hover {
-        background: #e2e8f0;
-        transform: translateX(-3px); /* efeito de voltar */
-    }
-
-    .btn-icon:active {
-        transform: scale(0.9);
-    }
-
-    .btn-icon {
-        width: 40px;
-        height: 40px;
-        border-radius: 12px;
-        background: #f1f5f9;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 18px;
-        text-decoration: none;
-        color: #555;
-        border: 1px solid #e2e8f0;
-        transition: all 0.2s ease;
-    }
-
-    .btn-icon:hover {
-        background: #e2e8f0;
-        transform: translateX(-3px); /* efeito de voltar */
-    }
-
-    .btn-icon:active {
-        transform: scale(0.9);
-    }
-
-    .btn-logout {
-        display: inline-block;
-        padding: 10px 18px;
-        border-radius: 12px;
-        background: linear-gradient(135deg, #ff4d4d, #ff6b6b);
-        color: white;
-        font-weight: 600;
-        font-size: 14px;
-        text-decoration: none;
-        box-shadow: 0 6px 15px rgba(255, 77, 77, 0.3);
-        transition: all 0.3s ease;
-    }
-
-    .btn-logout:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 10px 20px rgba(255, 77, 77, 0.4);
-        opacity: 0.95;
-    }
-
-    .btn-logout:active {
-        transform: scale(0.95);
-    }
-
-    /* BOTÃO RESET */
-    .btn-reset {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        padding: 8px 14px;
-        border-radius: 10px;
-        border: 1px solid #e2e8f0;
-        background: #f8fafc;
-        color: #555;
-        font-size: 13px;
-        cursor: pointer;
-        transition: all 0.2s ease;
-    }
-
-    .btn-danger {
-        background: #fee2e2;
-        color: #dc2626;
-        padding: 8px 14px;
-        border-radius: 10px;
-        text-decoration: none;
-        font-weight: 600;
-        transition: all 0.2s ease;
-    }
-
-    .btn-danger:hover {
-        background: #fecaca;
-        transform: scale(1.05);
-    }
+    }   
 
     /* HEADER DO CARD */
     .card-header {
@@ -251,24 +236,18 @@
         align-items: center;
         margin-bottom: 15px;
     }    
-
-    /* HOVER */
-    .btn-reset:hover {
-        background: #e2e8f0;
-        transform: scale(1.05);
-    }
-
-    /* CLICK */
-    .btn-reset:active {
-        transform: scale(0.95);
-    }
+    
 </style>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 
 <!-- HEADER -->
 <div class="header">
 
     <div class="header-left">
-        <a href="/Tarefas" class="btn-icon" title="Voltar">⬅</a>
+        <a href="/Tarefas" class="btn-secondary">
+            ⬅ Voltar
+        </a>
 
         <div class="header-text">
             <strong>👨‍👩‍👧 Painel dos Pais</strong><br />
@@ -276,7 +255,9 @@
         </div>
     </div>
    
-    <a href="/Auth/Logout" class="btn-logout">Sair</a>
+    <a href="/Auth/Logout" class="btn-logout">
+        <i class="bi bi-box-arrow-right"></i> Sair
+    </a>
 
 </div>
 
@@ -301,8 +282,7 @@
             <h2>📊 Progresso do mês</h2>
 
             <button class="btn-reset" onclick="confirmarReset()">
-                <span class="icon-reset">⟲</span>
-                Resetar mês
+                <i class="bi bi-arrow-repeat"></i> Resetar mês
             </button>
         </div>
 
