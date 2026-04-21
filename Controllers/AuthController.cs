@@ -76,17 +76,16 @@ namespace TarefasDiariasPRO.Controllers
 
         [HttpPost]
         [AllowAnonymous]
-        public IActionResult CadastrarUsuario(string nomeFilho, string email, string senha)
+        public IActionResult CadastrarUsuario(string email, string senha)
         {
-            if (string.IsNullOrEmpty(nomeFilho) || string.IsNullOrEmpty(email) || senha.Length < 6)
+            if (string.IsNullOrEmpty(email) || senha.Length < 6)
             {
                 ViewBag.Erro = "Preencha corretamente os campos";
                 return View();
             }
 
             var usuario = new Usuario
-            {
-                NomeFilho = nomeFilho,
+            {                
                 Email = email,
                 Senha = HashHelper.GerarHash(senha),
                 EmailConfirmado = true,

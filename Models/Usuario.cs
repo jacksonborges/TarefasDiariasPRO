@@ -5,9 +5,7 @@ namespace TarefasDiariasPRO.Models
 {
     public class Usuario
     {
-        public int Id { get; set; }
-
-        public string NomeFilho { get; set; }
+        public int Id { get; set; }       
 
         public string Email { get; set; }
 

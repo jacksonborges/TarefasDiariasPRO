@@ -1,0 +1,177 @@
+﻿<style>
+    body {
+        margin: 0;
+        font-family: 'Segoe UI', sans-serif;
+        background: #f6f7fb;
+    }
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+        padding: 15px 20px;
+        background: white;
+        border-bottom: 1px solid #eee;
+        align-items: center;
+    }
+   
+    .header-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .header-text strong {
+        font-size: 16px;
+    }
+
+    .header-text small {
+        color: #777;
+        font-size: 12px;
+    }
+
+    .container {
+        max-width: 900px;
+        margin: auto;
+        padding: 20px;
+    }
+
+    .card {
+        background: white;
+        border-radius: 20px;
+        padding: 20px;
+        border: 2px solid #eee;
+        margin-bottom: 20px;
+    }
+  
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }    
+
+    .btn-secondary {
+        background: linear-gradient(90deg, #f8fafc, #f1f5f9);
+        color: #475569;
+        border: none;
+        border-radius: 10px;
+        padding: 10px 16px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+        text-decoration: none; 
+    }
+
+    .btn-secondary:hover {
+        transform: scale(1.05);
+        opacity: 0.95;
+        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.10);
+        text-decoration: none; 
+    }
+
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(3,1fr);
+        gap: 10px;
+    }
+
+    input, select {
+        width: 100%;
+        padding: 10px;
+        border-radius: 10px;
+        border: 1px solid #ddd;
+    }
+
+    .btn-primary {
+        background: linear-gradient(90deg,#4CAF50,#22c55e);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        padding: 10px 16px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .btn-primary:hover {
+        transform: scale(1.05);
+        opacity: 0.95;
+    }
+
+    .btn-primary:active {
+        transform: scale(0.97);
+    }
+</style>
+
+<div class="header">
+
+    <div class="header-left">
+        <a href="/Admin/Index" class="btn-secondary">
+            ⬅ Voltar
+        </a>
+
+        <div class="header-text">
+            <strong>👨‍👩‍👧 Painel dos Pais</strong><br />
+            <small>Cadastrar Filhos(as)</small>
+        </div>
+    </div>     
+</div>
+
+<div class="container">
+
+    <div class="card">
+        <h2>👧🏽👦🏼 Cadastrar Filhos(as)</h2>
+
+        <div class="grid">
+            <input id="nome" placeholder="Nome da criança" />
+            <input id="meta" type="number" placeholder="Meta de pontos" />
+            <input id="mesada" type="number" placeholder="Mesada (R$)" />
+
+            <button type="button" class="btn-primary" onclick="salvarFilho()">
+                💾 Salvar
+            </button>
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    function salvarFilho(e) {
+
+        const nome = document.querySelector("#nome").value.trim();
+        const meta = document.querySelector("#meta").value.trim();
+        const mesada = document.querySelector("#mesada").value.trim();
+
+        if (!nome || !meta || !mesada) {
+
+            if (e) e.preventDefault();
+
+            Swal.fire({
+                icon: 'warning',
+                title: 'Oops! 😅',
+                text: 'Preencha todos os campos antes de salvar!'
+            });
+
+            return;
+        }
+
+        Swal.fire({
+            icon: 'success',
+            title: 'Tudo certo! 🚀',
+            text: 'Dados salvos com sucesso!'
+        });
+    }
+</script>
+
+
+
