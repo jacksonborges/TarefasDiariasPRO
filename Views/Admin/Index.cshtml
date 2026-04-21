@@ -1,10 +1,10 @@
-﻿@model List<TarefasDiariasPRO.Models.Tarefa>
+﻿@model TarefasDiariasPRO.Models.AdminViewModel
 
 @{
-    var pontos = Model.Where(t => t.Concluida).Sum(t => t.Pontos);
-    var meta = 500;
-    var progresso = meta > 0 ? (int)((pontos * 100.0) / meta) : 0;
-    progresso = Math.Min(progresso, 100);
+    var progresso = Math.Clamp(Model.Progresso, 0, 100);
+    var pontos = Model.Pontos;
+    var meta = Model.Meta;
+    // progresso = Math.Min(progresso, 100);
 }
 
 <style>
@@ -208,6 +208,26 @@
         transform: scale(0.95);
     }
 
+    .btn-add-child {        
+        background: linear-gradient(90deg,#22c55e,#4CAF50);
+        color: white;
+        text-align: center;
+        padding: 10px 16px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: bold;
+        transition: all 0.2s ease;
+    }
+
+    .btn-add-child:hover {
+        transform: scale(1.03);
+        box-shadow: 0 5px 15px rgba(34,197,94,0.3);
+    }
+
+    .btn-add-child {
+        justify-self: start;
+    }
+
     .task {
         display: flex;
         justify-content: space-between;
@@ -268,9 +288,14 @@
         <h2>⚙️ Configurações</h2>
 
         <div class="grid">
-            <input placeholder="Nome da criança" value="Ana Sophia" />
-            <input placeholder="Meta (pontos)" value="500" />
-            <input placeholder="Mesada (R$)" value="50" />
+            <input placeholder="Nome da criança" value="@Model.NomeFilho" />
+            <input placeholder="Meta (pontos)" value="@Model.Meta" />
+            <input placeholder="Mesada (R$)" value="@Model.Mesada" />
+
+            <!-- BOTÃO -->
+            <a href="/Admin/CriarFilho" class="btn-add-child">
+                ➕ Cadastrar Filho
+            </a>
         </div>
     </div>
 
@@ -344,7 +369,7 @@
     <div class="card">
         <h2>📋 Tarefas</h2>
 
-        @foreach (var t in Model)
+        @foreach (var t in Model.Tarefas)
         {
             <div class="task">
                 <span>@t.Icone @t.Titulo (@t.Pontos pts)</span>

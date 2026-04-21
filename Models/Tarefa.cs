@@ -12,7 +12,11 @@ namespace TarefasDiariasPRO.Models
         public string Icone { get; set; }
         public DateTime? DataConclusao { get; set; }
         public bool Excluido { get; set; }
+
+        // 🔗 NOVO RELACIONAMENTO
+        public int FilhoId { get; set; }
+        public Filho Filho { get; set; }
         public int UsuarioId { get; set; }
-        public Usuario Usuario { get; set; }
     }
 }
+

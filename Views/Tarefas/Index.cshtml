@@ -1,15 +1,7 @@
-@model List<TarefasDiariasPRO.Models.Tarefa>
+@model TarefasDiariasPRO.Models.DashboardViewModel
 
 @{
-    var pontos = Model.Where(t => t.Concluida).Sum(t => t.Pontos);
-    var meta = 500;
-    var progresso = (int)((pontos * 100.0) / meta);
-    var faltam = meta - pontos;
-    var nome = ViewBag.NomeFilho;
     var mes = DateTime.Now.ToString("MMMM 'de' yyyy", new System.Globalization.CultureInfo("pt-BR"));
-    var hoje = DateTime.Today;
-    var tarefasHoje = Model.Count(t => t.Concluida && t.DataConclusao.HasValue && t.DataConclusao.Value.Date == hoje);
-    var pontosHoje = Model.Where(t => t.Concluida && t.DataConclusao.HasValue && t.DataConclusao.Value.Date == hoje).Sum(t => t.Pontos);
 }
 
 <style>
@@ -235,8 +227,8 @@
     <div style="display:flex;align-items:center;gap:10px;">
 
         <div style="text-align:right;">
-            <strong>@nome</strong><br />
-            <small style="color:#777">Meta: R$ 50</small>
+            <strong>@Model.NomeFilho</strong><br />
+            <small style="color:#777">Meta: R$ @Model.Mesada</small>
         </div>
 
         <!-- BOTÃO ADMIN -->
@@ -257,48 +249,43 @@
             <!-- CIRCULO -->
             <div class="progress-box">
                 @{
-                    var progressoCirculo = meta > 0 ? (int)((pontos * 100.0) / meta) : 0;
+                    var progressoCirculo = Model.Meta > 0
+                        ? (int)((Model.Pontos * 100.0) / Model.Meta)
+                        : 0;
+
                     progressoCirculo = Math.Min(progressoCirculo, 100);
+
                     var radius = 70;
-                    var circumference = 2 * Math.PI * radius;                  
-                    var dash = (progresso / 100.0) * circumference;
+                    var circumference = 2 * Math.PI * radius;
+                    var dash = (progressoCirculo / 100.0) * circumference;
                 }
 
-                <div class="progress-box">
-                    <svg class="progress-ring" width="180" height="180">
-                      
-                        <circle cx="90" cy="90" r="@radius"
-                                stroke="#eee"
-                                stroke-width="14"
-                                fill="none" />
+                <svg class="progress-ring" width="180" height="180">
 
-                        <circle cx="90" cy="90" r="@radius"
-                                stroke="url(#grad)"
-                                stroke-width="14"
-                                fill="none"
-                                stroke-linecap="round"
-                                stroke-dasharray="@dash @circumference"
-                                class="progress-circle" />
+                    <circle cx="90" cy="90" r="@radius"
+                            stroke="#eee"
+                            stroke-width="14"
+                            fill="none" />
 
-                        <defs>
-                            <linearGradient id="grad">
-                                <stop offset="0%" stop-color="#4CAF50" />
-                                <stop offset="100%" stop-color="#64B5F6" />
-                            </linearGradient>
-                        </defs>
-                    </svg>
+                    <circle cx="90" cy="90" r="@radius"
+                            stroke="url(#grad)"
+                            stroke-width="14"
+                            fill="none"
+                            stroke-linecap="round"
+                            stroke-dasharray="@dash @circumference"
+                            class="progress-circle" />
 
-                    <div class="progress-text">
-                        <div style="font-size:32px;font-weight:bold;">
-                            @progresso%
-                        </div>
-                        <div style="font-size:12px;color:#777;">da meta</div>
-                    </div>
-                </div>
+                    <defs>
+                        <linearGradient id="grad">
+                            <stop offset="0%" stop-color="#4CAF50" />
+                            <stop offset="100%" stop-color="#64B5F6" />
+                        </linearGradient>
+                    </defs>
+                </svg>
 
                 <div class="progress-text">
                     <div style="font-size:32px;font-weight:bold;">
-                        @progresso%
+                        @Model.Progresso%
                     </div>
                     <div style="font-size:12px;color:#777;">da meta</div>
                 </div>
@@ -306,25 +293,35 @@
 
             <!-- TEXTO + STATS -->
             <div style="flex:1;">
-                <div class="title">
-                    @(pontos >= meta ? "🏆 Meta atingida!" : $"Faltam {faltam} pontos!")
-                </div>
 
-                <div class="subtitle">
-                    @(pontos >= meta ? $"Você ganhou R$ 50!" : $"Continue assim, {nome}!")
-                </div>
+                @if (Model.Meta <= 0)
+                {
+                    <div class="title">⚙️ Defina uma meta!</div>
+                    <div class="subtitle">Configure nas opções dos pais</div>
+                }
+                else if (Model.Pontos >= Model.Meta)
+                {
+                    <div class="title">🏆 Meta atingida!</div>
+                    <div class="subtitle">Você ganhou R$ @Model.Mesada!</div>
+                }
+                else
+                {
+                    <div class="title">Faltam @Model.Faltam pontos!</div>
+                    <div class="subtitle">Continue assim!</div>
+                }
 
                 <div class="stats">
                     <div class="stat warning">
-                        <strong>@pontosHoje</strong><br />
-                        <small>@tarefasHoje tarefas hoje</small>
+                        <strong>@Model.PontosHoje</strong><br />
+                        <small>@Model.TarefasHoje tarefas hoje</small>
                     </div>
 
                     <div class="stat success">
-                        <strong>@pontos pts</strong><br />
-                        <small>de @meta</small>
+                        <strong>@Model.Pontos pts</strong><br />
+                        <small>de @Model.Meta</small>
                     </div>
                 </div>
+
             </div>
         </div>
     </div>
@@ -333,10 +330,10 @@
     <div class="card">
         <div class="tasks-header">
             <h3>Minhas Tarefas</h3>
-            <small style="color:#777">@tarefasHoje/@Model.Count feitas hoje</small>
+            <small style="color:#777">@Model.TarefasHoje/@Model.Tarefas.Count feitas hoje</small>
         </div>
 
-        @if (!Model.Any())
+        @if (!Model.Tarefas.Any())
         {
             <div class="empty">
                 <p>Nenhuma tarefa cadastrada ainda.</p>
@@ -345,7 +342,7 @@
         }
         else
         {
-            @foreach (var t in Model)
+            @foreach (var t in Model.Tarefas)
             {
                 <div class="task @(t.Concluida ? "done" : "")">
                     <span>@t.Icone @t.Titulo (@t.Pontos pts)</span>
@@ -367,19 +364,19 @@
 
     <!-- MOTIVAÇÃO -->
     <div class="footer">
-        @if (progresso >= 100)
+        @if (Model.Progresso >= 100)
         {
             <span>🔥 Você é incrível! Continue assim!</span>
         }
-        else if (progresso >= 75)
+        else if (Model.Progresso >= 75)
         {
             <span>🚀 Quase lá! Você está arrasando!</span>
         }
-        else if (progresso >= 50)
+        else if (Model.Progresso >= 50)
         {
             <span>👏 Muito bem! Mais da metade!</span>
         }
-        else if (progresso >= 25)
+        else if (Model.Progresso >= 25)
         {
             <span>👍 Bom começo!</span>
         }
