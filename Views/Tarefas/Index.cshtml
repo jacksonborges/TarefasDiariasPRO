@@ -227,7 +227,20 @@
     <div style="display:flex;align-items:center;gap:10px;">
 
         <div style="text-align:right;">
-            <strong>@Model.NomeFilho</strong><br />
+            <form method="get" action="/Tarefas">
+                <select name="filhoId" onchange="this.form.submit()">
+
+                    <option value="">Selecione o filho</option>
+
+                    @foreach (var f in Model.Filhos)
+                    {
+                        <option value="@f.Id" @(f.Id == Model.FilhoSelecionadoId ? "selected" : "")>
+                            @f.Nome
+                        </option>
+                    }
+
+                </select>
+            </form>
             <small style="color:#777">Meta: R$ @Model.Mesada</small>
         </div>
 
@@ -349,7 +362,8 @@
 
                     @if (!t.Concluida)
                     {
-                        <a class="btn-check btn-pendente" href="/Tarefas/Concluir/@t.Id">
+                        <a class="btn-check btn-pendente"
+                               href="/Tarefas/Concluir/@t.Id?filhoId=@Model.FilhoSelecionadoId">
                             ✖
                         </a>
                     }
