@@ -84,29 +84,26 @@
         padding: 10px;
         border-radius: 10px;
         border: 1px solid #ddd;
-    }
+    }   
 
     .btn-primary {
-        background: linear-gradient(90deg,#4CAF50,#22c55e);
+        background: linear-gradient(90deg,#22c55e,#4CAF50);
         color: white;
-        border: none;
-        border-radius: 10px;
+        text-align: center;
         padding: 10px 16px;
-        font-weight: 600;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        cursor: pointer;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: bold;
         transition: all 0.2s ease;
     }
 
     .btn-primary:hover {
-        transform: scale(1.05);
-        opacity: 0.95;
+        transform: scale(1.03);
+        box-shadow: 0 5px 15px rgba(34,197,94,0.3);
     }
 
-    .btn-primary:active {
-        transform: scale(0.97);
+    .btn-primary {
+        justify-self: start;
     }
 </style>
 
@@ -121,56 +118,76 @@
             <strong>👨‍👩‍👧 Painel dos Pais</strong><br />
             <small>Cadastrar Filhos(as)</small>
         </div>
-    </div>     
+    </div>
 </div>
 
 <div class="container">
-
     <div class="card">
         <h2>👧🏽👦🏼 Cadastrar Filhos(as)</h2>
 
-        <div class="grid">
-            <input id="nome" placeholder="Nome da criança" />
-            <input id="meta" type="number" placeholder="Meta de pontos" />
-            <input id="mesada" type="number" placeholder="Mesada (R$)" />
+        <form id="formFilho" method="post" action="/Admin/CriarFilho" class="grid">
 
-            <button type="button" class="btn-primary" onclick="salvarFilho()">
+            <input id="nome" name="nome" placeholder="Nome da criança" />
+            <input id="meta" name="meta" type="number" placeholder="Meta de pontos" />
+            <input id="mesada" name="mesada" type="number" step="0.01" placeholder="Mesada (R$)" />
+
+            <button type="submit" class="btn-primary">
                 💾 Salvar
             </button>
-        </div>
 
+        </form>
+       
     </div>
-
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <script>
-    function salvarFilho(e) {
+    document.addEventListener("DOMContentLoaded", function () {
 
-        const nome = document.querySelector("#nome").value.trim();
-        const meta = document.querySelector("#meta").value.trim();
-        const mesada = document.querySelector("#mesada").value.trim();
+        const form = document.getElementById("formFilho");
 
-        if (!nome || !meta || !mesada) {
+        form.addEventListener("submit", function (e) {
 
-            if (e) e.preventDefault();
+            const nome = document.getElementById("nome").value.trim();
+            const meta = document.getElementById("meta").value.trim();
+            const mesada = document.getElementById("mesada").value.trim();
+
+            if (!nome || !meta || !mesada) {
+                e.preventDefault();
+
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Oops! 😅',
+                    text: 'Preencha todos os campos antes de salvar!',
+                    confirmButtonColor: '#f59e0b'
+                });
+
+                return;
+            }
+
+            if (parseInt(meta) <= 0 || parseFloat(mesada) <= 0) {
+                e.preventDefault();
+
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Valores inválidos 🚫',
+                    text: 'Meta e mesada devem ser maiores que zero!',
+                    confirmButtonColor: '#ef4444'
+                });
+
+                return;
+            }
 
             Swal.fire({
-                icon: 'warning',
-                title: 'Oops! 😅',
-                text: 'Preencha todos os campos antes de salvar!'
+                icon: 'success',
+                title: 'Tudo certo! 🚀',
+                text: 'Salvando dados...',
+                timer: 800,
+                showConfirmButton: false
             });
-
-            return;
-        }
-
-        Swal.fire({
-            icon: 'success',
-            title: 'Tudo certo! 🚀',
-            text: 'Dados salvos com sucesso!'
         });
-    }
+    });
 </script>
 
 

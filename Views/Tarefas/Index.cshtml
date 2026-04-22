@@ -211,6 +211,30 @@
         background: #eef1f7;
         font-weight: 500;
     }
+
+    .select-filho {
+        width: 100%;
+        padding: 10px 14px;
+        border-radius: 12px;
+        border: 1px solid #ddd;
+        background: #f9fafc;
+        font-size: 14px;
+        color: #333;
+        outline: none;
+        cursor: pointer;
+        transition: all 0.2s ease;     
+    }
+  
+    .select-filho:hover {
+        border-color: #cbd5f5;
+        background-color: #fff;
+    }
+  
+    .select-filho:focus {
+        border-color: #4CAF50;
+        box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.15);
+        background-color: #fff;
+    }
 </style>
 
 <!-- HEADER -->
@@ -227,7 +251,20 @@
     <div style="display:flex;align-items:center;gap:10px;">
 
         <div style="text-align:right;">
-            <strong>@Model.NomeFilho</strong><br />
+            <form method="get" action="/Tarefas">
+                <select name="filhoId" class="select-filho" onchange="this.form.submit()">
+
+                    <option value="">Selecione o filho (a)</option>
+
+                    @foreach (var f in Model.Filhos)
+                    {
+                        <option value="@f.Id" @(f.Id == Model.FilhoSelecionadoId ? "selected" : "")>
+                            @f.Nome
+                        </option>
+                    }
+
+                </select>
+            </form>
             <small style="color:#777">Meta: R$ @Model.Mesada</small>
         </div>
 
@@ -349,7 +386,8 @@
 
                     @if (!t.Concluida)
                     {
-                        <a class="btn-check btn-pendente" href="/Tarefas/Concluir/@t.Id">
+                        <a class="btn-check btn-pendente"
+                               href="/Tarefas/Concluir/@t.Id?filhoId=@Model.FilhoSelecionadoId">
                             ✖
                         </a>
                     }
