@@ -7,11 +7,9 @@ namespace TarefasDiariasPRO.Models
         public string NomeFilho { get; set; }
         public int Meta { get; set; }
         public decimal Mesada { get; set; }
-
         public int Pontos { get; set; }
         public int Progresso { get; set; }
         public int Faltam { get; set; }
-
         public int PontosHoje { get; set; }
         public int TarefasHoje { get; set; }
 
