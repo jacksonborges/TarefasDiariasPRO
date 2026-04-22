@@ -14,7 +14,7 @@ public class AdminController : Controller
         _ctx = ctx;
     }
 
-    public IActionResult Index()
+    public IActionResult Index(int? filhoId)
     {
         var email = User.Identity?.Name;
 
@@ -22,23 +22,21 @@ public class AdminController : Controller
         if (usuario == null)
             return RedirectToAction("Login", "Auth");
 
-        var filho = _ctx.Filhos.FirstOrDefault(f => f.UsuarioId == usuario.Id);
-
-        if (filho == null)
-        {
-            return View(new AdminViewModel
-            {
-                Tarefas = new List<Tarefa>()
-            });
-        }
-
-        var tarefas = _ctx.Tarefas
-            .Where(t => t.FilhoId == filho.Id && !t.Excluido)
+        var filhos = _ctx.Filhos
+            .Where(f => f.UsuarioId == usuario.Id)
             .ToList();
+
+        var filho = filhoId.HasValue
+            ? filhos.FirstOrDefault(f => f.Id == filhoId)
+            : null;
+
+        var tarefas = filho != null
+            ? _ctx.Tarefas.Where(t => t.FilhoId == filho.Id && !t.Excluido).ToList()
+            : new List<Tarefa>();
 
         var pontos = tarefas.Where(t => t.Concluida).Sum(t => t.Pontos);
 
-        var progresso = filho.Meta > 0
+        var progresso = (filho != null && filho.Meta > 0)
             ? (int)((pontos * 100.0) / filho.Meta)
             : 0;
 
@@ -46,9 +44,11 @@ public class AdminController : Controller
 
         var vm = new AdminViewModel
         {
-            NomeFilho = filho.Nome,
-            Meta = filho.Meta,
-            Mesada = filho.Mesada,
+            Filhos = filhos,
+            FilhoSelecionadoId = filho?.Id, 
+            NomeFilho = filho?.Nome,
+            Meta = filho?.Meta ?? 0,
+            Mesada = filho?.Mesada ?? 0,
             Tarefas = tarefas,
             Pontos = pontos,
             Progresso = progresso
@@ -57,29 +57,38 @@ public class AdminController : Controller
         return View(vm);
     }
 
+
     [HttpPost]
-    public IActionResult Criar(string titulo, int pontos, string icone)
+    public IActionResult CriarTarefas(string titulo, int pontos, string icone, int filhoId)
     {
         var email = User.Identity?.Name;
 
         var usuario = _ctx.Usuarios.FirstOrDefault(u => u.Email == email);
-        var filho = _ctx.Filhos.FirstOrDefault(f => f.UsuarioId == usuario.Id); // primeiro filho por enquanto
+        if (usuario == null)
+            return RedirectToAction("Login", "Auth");
 
-        if (filho == null)
-            return RedirectToAction("CriarFilho");
+        // 🔥 valida se o filho pertence ao usuário
+        var filho = _ctx.Filhos
+            .FirstOrDefault(f => f.Id == filhoId && f.UsuarioId == usuario.Id);
+
+        if (filhoId <= 0)
+        {
+            return RedirectToAction("Index");
+        }
 
         var tarefa = new Tarefa
         {
             Titulo = titulo,
             Pontos = pontos,
             Icone = icone,
-            FilhoId = filho.Id 
+            FilhoId = filho.Id
         };
 
         _ctx.Tarefas.Add(tarefa);
         _ctx.SaveChanges();
 
-        return RedirectToAction("Index");
+        // 🔥 volta mantendo o filho selecionado
+        return RedirectToAction("Index", new { filhoId = filhoId });
     }
 
     [HttpGet]
@@ -94,8 +103,14 @@ public class AdminController : Controller
         var email = User.Identity?.Name;
 
         var usuario = _ctx.Usuarios.FirstOrDefault(u => u.Email == email);
+
         if (usuario == null)
             return RedirectToAction("Login", "Auth");
+
+        if (string.IsNullOrWhiteSpace(nome) || meta <= 0 || mesada <= 0)
+        {
+            return RedirectToAction("CriarFilho");
+        }
 
         var filho = new Filho
         {
@@ -108,7 +123,7 @@ public class AdminController : Controller
         _ctx.Filhos.Add(filho);
         _ctx.SaveChanges();
 
-        return RedirectToAction("Index", "Tarefas");
+        return RedirectToAction("Index", "Admin");
     }
 
     public IActionResult Excluir(int id)

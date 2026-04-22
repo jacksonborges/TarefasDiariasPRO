@@ -4,6 +4,8 @@ namespace TarefasDiariasPRO.Models
 {
     public class DashboardViewModel
     {
+        public List<Filho> Filhos { get; set; } = new();
+        public int? FilhoSelecionadoId { get; set; }
         public string NomeFilho { get; set; }
         public int Meta { get; set; }
         public decimal Mesada { get; set; }
@@ -12,7 +14,7 @@ namespace TarefasDiariasPRO.Models
         public int Faltam { get; set; }
         public int PontosHoje { get; set; }
         public int TarefasHoje { get; set; }
-
         public List<Tarefa> Tarefas { get; set; } = new();
     }
 }
+

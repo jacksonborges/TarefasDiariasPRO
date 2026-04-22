@@ -12,7 +12,7 @@
         margin: 0;
         font-family: 'Segoe UI', sans-serif;
         background: #f6f7fb;
-    }   
+    }
 
     .header {
         display: flex;
@@ -88,14 +88,14 @@
         transition: all 0.2s ease;
     }
 
-    .btn-primary:hover {
-        transform: scale(1.05);
-        opacity: 0.95;
-    }
+        .btn-primary:hover {
+            transform: scale(1.05);
+            opacity: 0.95;
+        }
 
-    .btn-primary:active {
-        transform: scale(0.97);
-    }
+        .btn-primary:active {
+            transform: scale(0.97);
+        }
 
     .btn-danger {
         background: linear-gradient(90deg, #ef4444, #dc2626);
@@ -108,19 +108,19 @@
         align-items: center;
         gap: 6px;
         cursor: pointer;
-        transition: all 0.2s ease;       
+        transition: all 0.2s ease;
     }
 
-    .btn-danger:hover {
-        transform: scale(1.05);
-        opacity: 0.95;
-        background: #fecaca;
-        transform: scale(1.05);      
-    }
+        .btn-danger:hover {
+            transform: scale(1.05);
+            opacity: 0.95;
+            background: #fecaca;
+            transform: scale(1.05);
+        }
 
-    .btn-danger:active {
-        transform: scale(0.97);
-    }
+        .btn-danger:active {
+            transform: scale(0.97);
+        }
 
     .btn-danger {
         background: #fee2e2;
@@ -130,7 +130,7 @@
         text-decoration: none;
         font-weight: 600;
         transition: all 0.2s ease;
-    } 
+    }
     
     .btn-secondary {
         background: linear-gradient(90deg, #f8fafc, #f1f5f9);
@@ -148,12 +148,12 @@
         text-decoration: none; /* REMOVE A LINHA */
     }
 
-    .btn-secondary:hover {
-        transform: scale(1.05);
-        opacity: 0.95;
-        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.10);
-        text-decoration: none; /* garante que não volte */
-    }
+        .btn-secondary:hover {
+            transform: scale(1.05);
+            opacity: 0.95;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.10);
+            text-decoration: none; /* garante que não volte */
+        }
 
     .btn-logout {
         background: linear-gradient(90deg, #f87171, #ef4444);
@@ -171,16 +171,16 @@
         text-decoration: none;
     }
 
-    .btn-logout:hover {
-        transform: scale(1.05);
-        opacity: 0.95;
-        box-shadow: 0 6px 14px rgba(239, 68, 68, 0.35);
-        text-decoration: none;
-    }
+        .btn-logout:hover {
+            transform: scale(1.05);
+            opacity: 0.95;
+            box-shadow: 0 6px 14px rgba(239, 68, 68, 0.35);
+            text-decoration: none;
+        }
 
-    .btn-logout:active {
-        transform: scale(0.95);
-    }
+        .btn-logout:active {
+            transform: scale(0.95);
+        }
 
     .btn-reset {
         background: linear-gradient(90deg, #60a5fa, #3b82f6);
@@ -208,7 +208,7 @@
         transform: scale(0.95);
     }
 
-    .btn-add-child {        
+    .btn-add-child {
         background: linear-gradient(90deg,#22c55e,#4CAF50);
         color: white;
         text-align: center;
@@ -247,7 +247,7 @@
     .progress-fill {
         height: 100%;
         background: linear-gradient(90deg,#4CAF50,#64B5F6);
-    }   
+    }
 
     /* HEADER DO CARD */
     .card-header {
@@ -255,8 +255,7 @@
         justify-content: space-between;
         align-items: center;
         margin-bottom: 15px;
-    }    
-    
+    }
 </style>
 
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
@@ -287,16 +286,31 @@
     <div class="card">
         <h2>⚙️ Configurações</h2>
 
-        <div class="grid">
-            <input placeholder="Nome da criança" value="@Model.NomeFilho" />
-            <input placeholder="Meta (pontos)" value="@Model.Meta" />
-            <input placeholder="Mesada (R$)" value="@Model.Mesada" />
+        <form method="get" action="/Admin/Index">
+            <div class="grid">
 
-            <!-- BOTÃO -->
-            <a href="/Admin/CriarFilho" class="btn-add-child">
-                ➕ Cadastrar Filho
-            </a>
-        </div>
+                <select name="filhoId" onchange="this.form.submit()">
+
+                    <option value="">Selecione o filho</option>
+
+                    @foreach (var f in Model.Filhos)
+                    {
+                        <option value="@f.Id" @(f.Id == Model.FilhoSelecionadoId ? "selected" : "")>
+                            @f.Nome
+                        </option>
+                    }
+
+                </select>
+
+                <input value="@Model.Meta" readonly />
+                <input value="@Model.Mesada" readonly />
+
+                <a href="/Admin/CriarFilho" class="btn-add-child">
+                    ➕ Cadastrar Filho
+                </a>
+
+            </div>
+        </form>
     </div>
 
     <!-- PROGRESSO -->
@@ -324,7 +338,9 @@
     <div class="card">
         <h2>➕ Nova tarefa</h2>
 
-        <form id="formTarefa" method="post" action="/Admin/Criar">
+        <form id="formTarefa" method="post" action="/Admin/CriarTarefas">
+
+            <input type="hidden" name="filhoId" value="@Model.FilhoSelecionadoId" />
 
             <div class="grid">
                 <input name="titulo" placeholder="Nome da tarefa" />
@@ -335,7 +351,7 @@
                     <option>📚</option>
                     <option>📖</option>
                     <option>☕​</option>
-                    <option>✏️</option>                   
+                    <option>✏️</option>
                     <option>🚿</option>
                     <option>🛏️</option>
                     <option>💤</option>
@@ -363,7 +379,7 @@
             </button>
 
         </form>
-    </div>        
+    </div>
 
     <!-- LISTA -->
     <div class="card">
@@ -395,6 +411,15 @@
 
         if (form) {
             form.addEventListener("submit", function (e) {
+             
+                const filhoId = "@Model.FilhoSelecionadoId";
+
+                if (!filhoId) {
+                    e.preventDefault();
+
+                    mostrarAlerta('warning', 'Atenção', 'Selecione um filho primeiro!');
+                    return;
+                }
 
                 const titulo = document.querySelector("input[name='titulo']").value.trim();
                 const pontos = document.querySelector("input[name='pontos']").value.trim();
@@ -412,7 +437,7 @@
                     return;
                 }
 
-            });
+            }); 
         }
     });
    
@@ -455,7 +480,7 @@
                     });
 
                     setTimeout(() => {
-                     window.location.href = '/Admin/Excluir/' + id;
+                        window.location.href = '/Admin/Excluir/' + id;
                     }, 700);
                 }
             });
@@ -491,7 +516,7 @@
             borderRadius: '15px'
         }).then((result) => {
             if (result.isConfirmed) {
-            window.location.href = '/Admin/ResetarMes';
+                 window.location.href = '/Admin/ResetarMes';
             }
         });
     }
