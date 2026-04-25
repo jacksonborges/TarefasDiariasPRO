@@ -28,5 +28,6 @@ namespace TarefasDiariasPRO.Data
         public DbSet<Tarefa> Tarefas { get; set; }
         public DbSet<Usuario> Usuarios { get; set; }
         public DbSet<Filho> Filhos { get; set; }
+        public DbSet<HistoricoRanking> HistoricoRankings { get; set; }
     }
 }

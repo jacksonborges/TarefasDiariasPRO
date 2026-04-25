@@ -79,7 +79,14 @@ public class AdminController : Controller
             Progresso = progresso
         };
 
-        return View(vm);
+        var historico = _ctx.HistoricoRankings
+            .Where(h => h.UsuarioId == usuario.Id)
+            .OrderByDescending(h => h.DataReferencia)
+            .ToList();
+
+        vm.Historico = historico;
+
+        return View(vm);        
     }
 
 
@@ -180,7 +187,7 @@ public class AdminController : Controller
         return RedirectToAction("Index", new { filhoId });
     }
 
-    public IActionResult ResetarMes(int filhoId)
+    public IActionResult ResetarMes(int? filhoId)
     {
         var email = User.Identity?.Name;
 
@@ -188,38 +195,106 @@ public class AdminController : Controller
         if (usuario == null)
             return RedirectToAction("Login", "Auth");
 
-        // 🔥 valida se o filho pertence ao usuário
-        var filho = _ctx.Filhos
-            .FirstOrDefault(f => f.Id == filhoId && f.UsuarioId == usuario.Id);
-
-        if (filho == null)
-            return RedirectToAction("Index");
-
-        // 🔥 pega apenas tarefas concluídas
-        var tarefas = _ctx.Tarefas
-            .Where(t => t.FilhoId == filho.Id && t.Concluida)
+        var filhos = _ctx.Filhos
+            .Where(f => f.UsuarioId == usuario.Id)
             .ToList();
 
-        // 🔥 se não tiver nada concluído, nem tenta resetar
-        if (!tarefas.Any())
+        var ranking = filhos
+            .Select(f => new
+            {
+                Filho = f,
+                Pontos = f.Tarefas
+                    .Where(t => t.Concluida && !t.Excluido)
+                    .Sum(t => t.Pontos),
+                Meta = f.Meta
+            })
+            .Select(r => new
+            {
+                r.Filho,
+                r.Pontos,
+                r.Meta,
+                Percentual = r.Meta > 0
+                    ? (int)((r.Pontos * 100.0) / r.Meta)
+                    : 0
+            })
+            .OrderByDescending(r => r.Percentual)
+            .ToList();
+
+        // 🔥 SALVA HISTÓRICO
+        int pos = 1;
+
+        foreach (var r in ranking)
         {
-            return RedirectToAction("Index", new { filhoId = filhoId });
+            _ctx.HistoricoRankings.Add(new HistoricoRanking
+            {
+                UsuarioId = usuario.Id,
+                DataReferencia = DateTime.Today,
+                NomeFilho = r.Filho.Nome,
+                Pontos = r.Pontos,
+                Meta = r.Meta,
+                Percentual = r.Percentual,
+                Posicao = pos
+            });
+
+            pos++;
         }
 
-        // 🔥 reseta somente as concluídas
+        // 🔥 RESETA
+        var tarefas = _ctx.Tarefas
+            .Where(t => filhos.Select(f => f.Id).Contains(t.FilhoId) && t.Concluida)
+            .ToList();
+
         foreach (var t in tarefas)
         {
             t.Concluida = false;
             t.DataConclusao = null;
         }
 
-        // 🔥 atualiza o controle
-        filho.UltimoReset = DateTime.Today;       
-
         _ctx.SaveChanges();
 
-        // 🔥 mantém o filho selecionado
         return RedirectToAction("Index", new { filhoId = filhoId });
     }
+
+    //public IActionResult ResetarMes(int filhoId)
+    //{
+    //    var email = User.Identity?.Name;
+
+    //    var usuario = _ctx.Usuarios.FirstOrDefault(u => u.Email == email);
+    //    if (usuario == null)
+    //        return RedirectToAction("Login", "Auth");
+
+    //    // 🔥 valida se o filho pertence ao usuário
+    //    var filho = _ctx.Filhos
+    //        .FirstOrDefault(f => f.Id == filhoId && f.UsuarioId == usuario.Id);
+
+    //    if (filho == null)
+    //        return RedirectToAction("Index");
+
+    //    // 🔥 pega apenas tarefas concluídas
+    //    var tarefas = _ctx.Tarefas
+    //        .Where(t => t.FilhoId == filho.Id && t.Concluida)
+    //        .ToList();
+
+    //    // 🔥 se não tiver nada concluído, nem tenta resetar
+    //    if (!tarefas.Any())
+    //    {
+    //        return RedirectToAction("Index", new { filhoId = filhoId });
+    //    }
+
+    //    // 🔥 reseta somente as concluídas
+    //    foreach (var t in tarefas)
+    //    {
+    //        t.Concluida = false;
+    //        t.DataConclusao = null;
+    //    }
+
+    //    // 🔥 atualiza o controle
+    //    filho.UltimoReset = DateTime.Today;       
+
+    //    _ctx.SaveChanges();
+
+    //    // 🔥 mantém o filho selecionado
+    //    return RedirectToAction("Index", new { filhoId = filhoId });
+    //}
 }
 

@@ -322,6 +322,40 @@
         </form>
     </div>
 
+    <div class="card">
+        <h2>📜 Últimos Resultados</h2>
+
+        @if (Model.Historico != null && Model.Historico.Any())
+        {
+            @foreach (var h in Model.Historico.Take(5))
+            {
+                var medalha = h.Posicao == 1 ? "🥇" :
+                              h.Posicao == 2 ? "🥈" :
+                              h.Posicao == 3 ? "🥉" :
+                              h.Posicao + "º";
+
+                <div class="ranking-item">
+                    <div class="ranking-left">
+                        <span class="posicao">@medalha</span>
+                        <span class="nome">@h.NomeFilho</span>
+                    </div>
+
+                    <div class="ranking-right">
+                        <strong>@h.Percentual%</strong>
+                    </div>
+                </div>
+
+                <div class="ranking-bar">
+                    <div class="ranking-fill" style="width:@h.Percentual%"></div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="empty">Nenhum resultado ainda</div>
+        }
+    </div>
+
     <!-- PROGRESSO -->
     <div class="card">
 
