@@ -60,6 +60,60 @@
         gap: 10px;
     }
 
+    .linha-unica {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        margin-bottom: 10px;
+        background: #fafafa;
+        border: 1px solid #eee;
+    }
+
+    /* medalha */
+    .linha-unica .posicao {
+        font-size: 18px;
+        min-width: 35px;
+    }
+
+    /* nome ocupa espaço */
+    .linha-unica .nome {
+        flex: 1;
+        font-weight: 500;
+    }
+
+    /* percentual alinhado à direita */
+    .linha-unica .percentual {
+        font-weight: bold;
+        color: #4CAF50;
+    }
+
+    .linha-unica:hover {
+        background: #f1f5f9;
+        transform: scale(1.01);
+    }
+
+    .trofeu {
+        margin-left: 6px;
+        font-size: 16px;
+        display: inline-block; /* 🔥 ESSENCIAL PRA ANIMAR */
+        animation: pulse 1.5s infinite;
+    }
+
+    /* destaque especial pro 1º lugar */
+    .linha-unica:first-child {
+        background: linear-gradient(90deg, #fff8dc, #fff);
+        border: 1px solid #fde68a;
+    }    
+
+    @@keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.2); }
+        100% { transform: scale(1); }
+    }
+
     input, select {
         width: 100%;
         padding: 10px;
@@ -88,14 +142,14 @@
         transition: all 0.2s ease;
     }
 
-        .btn-primary:hover {
-            transform: scale(1.05);
-            opacity: 0.95;
-        }
+    .btn-primary:hover {
+        transform: scale(1.05);
+        opacity: 0.95;
+    }
 
-        .btn-primary:active {
-            transform: scale(0.97);
-        }
+    .btn-primary:active {
+        transform: scale(0.97);
+    }
 
     .btn-danger {
         background: linear-gradient(90deg, #ef4444, #dc2626);
@@ -111,16 +165,16 @@
         transition: all 0.2s ease;
     }
 
-        .btn-danger:hover {
-            transform: scale(1.05);
-            opacity: 0.95;
-            background: #fecaca;
-            transform: scale(1.05);
-        }
+    .btn-danger:hover {
+        transform: scale(1.05);
+        opacity: 0.95;
+        background: #fecaca;
+        transform: scale(1.05);
+    }
 
-        .btn-danger:active {
-            transform: scale(0.97);
-        }
+    .btn-danger:active {
+        transform: scale(0.97);
+    }
 
     .btn-danger {
         background: #fee2e2;
@@ -148,12 +202,12 @@
         text-decoration: none; /* REMOVE A LINHA */
     }
 
-        .btn-secondary:hover {
-            transform: scale(1.05);
-            opacity: 0.95;
-            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.10);
-            text-decoration: none; /* garante que não volte */
-        }
+    .btn-secondary:hover {
+        transform: scale(1.05);
+        opacity: 0.95;
+        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.10);
+        text-decoration: none; /* garante que não volte */
+    }
 
     .btn-logout {
         background: linear-gradient(90deg, #f87171, #ef4444);
@@ -171,16 +225,16 @@
         text-decoration: none;
     }
 
-        .btn-logout:hover {
-            transform: scale(1.05);
-            opacity: 0.95;
-            box-shadow: 0 6px 14px rgba(239, 68, 68, 0.35);
-            text-decoration: none;
-        }
+    .btn-logout:hover {
+        transform: scale(1.05);
+        opacity: 0.95;
+        box-shadow: 0 6px 14px rgba(239, 68, 68, 0.35);
+        text-decoration: none;
+    }
 
-        .btn-logout:active {
-            transform: scale(0.95);
-        }
+    .btn-logout:active {
+        transform: scale(0.95);
+    }
 
     .btn-reset {
         background: linear-gradient(90deg, #60a5fa, #3b82f6);
@@ -334,19 +388,21 @@
                               h.Posicao == 3 ? "🥉" :
                               h.Posicao + "º";
 
-                <div class="ranking-item">
-                    <div class="ranking-left">
-                        <span class="posicao">@medalha</span>
-                        <span class="nome">@h.NomeFilho</span>
-                    </div>
+                <div class="ranking-item linha-unica">
 
-                    <div class="ranking-right">
-                        <strong>@h.Percentual%</strong>
-                    </div>
-                </div>
+                    <span class="posicao">@medalha</span>
 
-                <div class="ranking-bar">
-                    <div class="ranking-fill" style="width:@h.Percentual%"></div>
+                    <span class="nome">
+                        @h.NomeFilho
+
+                        @if (h.Posicao == 1)
+                        {
+                            <span class="trofeu">🏆</span>
+                        }
+                    </span>
+
+                    <span class="percentual">@h.Percentual%</span>
+
                 </div>
             }
         }
