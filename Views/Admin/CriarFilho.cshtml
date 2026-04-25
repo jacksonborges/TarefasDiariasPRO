@@ -129,7 +129,7 @@
 
             <input id="nome" name="nome" placeholder="Nome da criança" />
             <input id="meta" name="meta" type="number" placeholder="Meta de pontos" />
-            <input id="mesada" name="mesada" type="number" step="0.01" placeholder="Mesada (R$)" />
+            <input id="mesada" name="mesada" type="text" placeholder="Mesada (R$)" />
 
             <button type="submit" class="btn-primary">
                 💾 Salvar
@@ -146,13 +146,30 @@
     document.addEventListener("DOMContentLoaded", function () {
 
         const form = document.getElementById("formFilho");
+        const mesadaInput = document.getElementById("mesada");
+       
+        mesadaInput.addEventListener("input", function () {
+            let v = this.value.replace(/\D/g, "");
+
+            v = (v / 100).toFixed(2) + "";
+            v = v.replace(".", ",");
+            v = v.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+
+            this.value = "R$ " + v;
+        });
 
         form.addEventListener("submit", function (e) {
 
-            const nome = document.getElementById("nome").value.trim();
-            const meta = document.getElementById("meta").value.trim();
-            const mesada = document.getElementById("mesada").value.trim();
+            let nome = document.getElementById("nome").value.trim();
+            let meta = document.getElementById("meta").value.trim();
+            let mesada = mesadaInput.value.trim();
 
+            let mesadaConvertida = mesada
+            .replace("R$", "")
+            .replace(/\./g, "")
+            .replace(",", ".")
+            .trim();
+           
             if (!nome || !meta || !mesada) {
                 e.preventDefault();
 
@@ -162,22 +179,22 @@
                     text: 'Preencha todos os campos antes de salvar!',
                     confirmButtonColor: '#f59e0b'
                 });
-
                 return;
             }
 
-            if (parseInt(meta) <= 0 || parseFloat(mesada) <= 0) {
-                e.preventDefault();
+            if (parseInt(meta) <= 0 || parseFloat(mesadaConvertida) <= 0) {
+            e.preventDefault();
 
-                Swal.fire({
+            Swal.fire({
                     icon: 'error',
                     title: 'Valores inválidos 🚫',
                     text: 'Meta e mesada devem ser maiores que zero!',
                     confirmButtonColor: '#ef4444'
                 });
-
                 return;
             }
+
+            mesadaInput.value = mesadaConvertida;
 
             Swal.fire({
                 icon: 'success',
