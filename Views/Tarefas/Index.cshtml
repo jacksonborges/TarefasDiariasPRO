@@ -309,6 +309,32 @@
     .ranking-item:nth-child(5) .posicao {
         color: #cd7c2f;
     }   
+
+    .filho-box {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .meta-box {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #f8fafc;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 6px 10px;
+        font-size: 13px;
+    }
+
+    .meta-label {
+        color: #6b7280;
+    }
+
+    .meta-value {
+        font-weight: bold;
+        color: #16a34a;
+    }
 </style>
 
 <!-- HEADER -->
@@ -324,10 +350,10 @@
 
     <div style="display:flex;align-items:center;gap:10px;">
 
-        <div style="text-align:right;">
+        <div class="filho-box">
+
             <form method="get" action="/Tarefas">
                 <select name="filhoId" class="select-filho" onchange="this.form.submit()">
-
                     <option value="">Selecione o filho (a)</option>
 
                     @foreach (var f in Model.Filhos)
@@ -336,10 +362,14 @@
                             @f.Nome
                         </option>
                     }
-
                 </select>
             </form>
-            <small style="color:#777">Meta: R$ @Model.Mesada</small>
+
+            <div class="meta-box">
+                <span class="meta-label">Meta</span>
+                <span class="meta-value">R$ @Model.Mesada</span>
+            </div>
+
         </div>
 
         <!-- BOTÃO ADMIN -->
