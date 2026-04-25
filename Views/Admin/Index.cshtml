@@ -282,6 +282,16 @@
         justify-self: start;
     }
 
+    .btn-edit {
+        background: #e0f2fe;
+        color: #0284c7;
+        padding: 6px 10px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 13px;
+        margin-left: 5px;
+    }
+
     .task {
         display: flex;
         justify-content: space-between;
@@ -370,6 +380,10 @@
 
                 <a href="/Admin/CriarFilho" class="btn-add-child">
                     ➕ Cadastrar Filho
+                </a>
+
+                <a href="#" class="btn-edit" onclick="editarFilho(@Model.FilhoSelecionadoId)">
+                    ✏️ Editar
                 </a>
 
             </div>
@@ -648,5 +662,19 @@
                 }, 700);
             }
         });
+    }
+
+    function editarFilho(filhoId) {
+        if (!filhoId) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Selecione um filho 👧👦',
+                text: 'Escolha um filho antes de editar!',
+                confirmButtonColor: '#f59e0b'
+            });
+            return;
+        }
+
+        window.location.href = '/Admin/EditarFilho/' + filhoId;
     }
 </script>

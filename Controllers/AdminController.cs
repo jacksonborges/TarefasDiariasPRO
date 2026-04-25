@@ -256,5 +256,54 @@ public class AdminController : Controller
 
         return RedirectToAction("Index", new { filhoId = filhoId });
     }
+
+    [HttpGet]
+    public IActionResult EditarFilho(int id)
+    {
+        var email = User.Identity?.Name;
+
+        var usuario = _ctx.Usuarios.FirstOrDefault(u => u.Email == email);
+        if (usuario == null)
+            return RedirectToAction("Login", "Auth");
+
+        var filho = _ctx.Filhos
+            .FirstOrDefault(f => f.Id == id && f.UsuarioId == usuario.Id);
+
+        if (filho == null)
+            return RedirectToAction("Index");
+
+        return View(filho);
+    }
+
+
+    [HttpPost]
+    public IActionResult EditarFilho(int id, string nome, int meta, string mesada)
+    {   
+        decimal mesadaConvertida;
+        bool conversaoOk = decimal.TryParse(mesada,
+            System.Globalization.NumberStyles.Any,
+            System.Globalization.CultureInfo.InvariantCulture,
+            out mesadaConvertida);
+
+        if (!conversaoOk || mesadaConvertida <= 0)
+        {           
+            TempData["Error"] = "Valor da mesada inválido.";
+            return RedirectToAction("EditarFilho", new { id });
+        }
+
+        var email = User.Identity?.Name;
+        var usuario = _ctx.Usuarios.FirstOrDefault(u => u.Email == email);
+        var filho = _ctx.Filhos.FirstOrDefault(f => f.Id == id && f.UsuarioId == usuario.Id);
+
+        if (filho == null) return RedirectToAction("Index");
+               
+        filho.Nome = nome;
+        filho.Meta = meta;
+        filho.Mesada = mesadaConvertida; 
+
+        _ctx.SaveChanges();
+
+        return RedirectToAction("Index", "Admin", new { filhoId = id });
+    }
 }
 

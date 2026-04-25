@@ -1,0 +1,219 @@
+﻿<style>
+    body {
+        margin: 0;
+        font-family: 'Segoe UI', sans-serif;
+        background: #f6f7fb;
+    }
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+        padding: 15px 20px;
+        background: white;
+        border-bottom: 1px solid #eee;
+        align-items: center;
+    }
+   
+    .header-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .header-text strong {
+        font-size: 16px;
+    }
+
+    .header-text small {
+        color: #777;
+        font-size: 12px;
+    }
+
+    .container {
+        max-width: 900px;
+        margin: auto;
+        padding: 20px;
+    }
+
+    .card {
+        background: white;
+        border-radius: 20px;
+        padding: 20px;
+        border: 2px solid #eee;
+        margin-bottom: 20px;
+    }
+  
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+    .btn-secondary {
+        background: linear-gradient(90deg, #f8fafc, #f1f5f9);
+        color: #475569;
+        border: none;
+        border-radius: 10px;
+        padding: 10px 16px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+        text-decoration: none;
+    }
+
+    .btn-secondary:hover {
+        transform: scale(1.05);
+        opacity: 0.95;
+        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.10);
+        text-decoration: none;
+    }
+
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(3,1fr);
+        gap: 10px;
+    }
+
+    input, select {
+        width: 100%;
+        padding: 10px;
+        border-radius: 10px;
+        border: 1px solid #ddd;
+    }
+
+    .btn-primary {
+        background: linear-gradient(90deg,#22c55e,#4CAF50);
+        color: white;
+        text-align: center;
+        padding: 10px 16px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: bold;
+        transition: all 0.2s ease;
+    }
+
+    .btn-primary:hover {
+        transform: scale(1.03);
+        box-shadow: 0 5px 15px rgba(34,197,94,0.3);
+    }
+
+    .btn-primary {
+        justify-self: start;
+    }
+</style>
+
+<div class="header">
+
+    <div class="header-left">
+        <a href="/Admin/Index" class="btn-secondary">
+            ⬅ Voltar
+        </a>
+
+        <div class="header-text">
+            <strong>👨‍👩‍👧 Painel dos Pais</strong><br />
+            <small>Editar Filho(a)</small>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="card">
+        <h2>✏️ Editar Filho(a)</h2>
+
+        <form id="formFilho" method="post" action="/Admin/EditarFilho" class="grid">
+
+            <input type="hidden" name="id" value="@Model.Id" />
+            <input id="nome" name="nome" value="@Model.Nome" placeholder="Nome da criança" />
+            <input id="meta" name="meta" type="number" value="@Model.Meta" placeholder="Meta de pontos" />
+            <input id="mesada" name="mesada" type="text"
+                   value="@Model.Mesada.ToString("C2", new System.Globalization.CultureInfo("pt-BR"))"
+                   class="form-control" />
+
+            <button type="submit" class="btn-primary">
+                💾 Salvar
+            </button>
+
+        </form>
+       
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const form = document.getElementById("formFilho");
+        const mesadaInput = document.getElementById("mesada");
+
+        mesadaInput.addEventListener("input", function () {
+
+            let v = this.value.replace(/\D/g, "");
+
+            if (!v) {
+            this.value = "";
+            return;
+            }
+
+            v = (parseInt(v) / 100).toFixed(2);
+            v = v.replace(".", ",");
+            v = v.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+
+            this.value = "R$ " + v;
+        });
+     
+        form.addEventListener("submit", function (e) {
+
+            e.preventDefault(); 
+
+            const nome = document.getElementById("nome").value.trim();
+            const meta = document.getElementById("meta").value.trim();
+            let valorRaw = mesadaInput.value;
+
+            if (!nome || !meta || !valorRaw) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Oops! 😅',
+                    text: 'Preencha todos os campos!',
+                    confirmButtonColor: '#f59e0b'
+                });
+                return;
+            }
+
+            let valorParaBanco = valorRaw
+            .replace("R$", "")
+            .replace(/\./g, "")
+            .replace(",", ".")
+            .trim();
+
+            if (!valorParaBanco || parseFloat(valorParaBanco) <= 0) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Valor inválido 🚫',
+                    text: 'Informe uma mesada válida!',
+                    confirmButtonColor: '#ef4444'
+                });
+                return;
+            }
+
+            mesadaInput.value = valorParaBanco;
+
+            Swal.fire({
+                icon: 'success',
+                title: 'Filho editado com sucesso! 🎉',
+                text: 'Salvando alterações...',
+                confirmButtonColor: '#22c55e'
+            }).then(() => {
+                form.submit(); 
+            });
+
+        });
+
+    });
+</script>
+
