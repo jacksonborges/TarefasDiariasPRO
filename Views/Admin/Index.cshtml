@@ -283,13 +283,24 @@
     }
 
     .btn-edit {
-        background: #e0f2fe;
-        color: #0284c7;
-        padding: 6px 10px;
-        border-radius: 8px;
+        background: linear-gradient(90deg,#3b82f6,#2563eb);
+        color: white;
+        text-align: center;
+        padding: 10px 16px;
+        border-radius: 12px;
         text-decoration: none;
-        font-size: 13px;
-        margin-left: 5px;
+        font-weight: bold;
+        transition: all 0.2s ease;
+        display: inline-block;
+    }
+
+    .btn-edit:hover {
+        transform: scale(1.03);
+        box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3);
+    }
+
+    .btn-edit {
+        justify-self: end;
     }
 
     .task {
@@ -328,6 +339,13 @@
     .task .concluida {
         color: #22c55e;
         font-weight: bold;
+    }
+
+    .acoes {
+        display: flex;
+        justify-content: space-between; /* 🔥 separa esquerda e direita */
+        width: 100%;
+        margin-top: 10px;
     }
 </style>
 
@@ -378,13 +396,17 @@
                 <input value="@Model.Meta" readonly />
                 <input value="@Model.Mesada" readonly />
 
-                <a href="/Admin/CriarFilho" class="btn-add-child">
-                    ➕ Cadastrar Filho
-                </a>
+               <div class="acoes">
+                    <a href="/Admin/CriarFilho" class="btn-add-child">
+                        ➕ Cadastrar Filho
+                    </a>
 
-                <a href="#" class="btn-edit" onclick="editarFilho(@Model.FilhoSelecionadoId)">
-                    ✏️ Editar
-                </a>
+                    <button type="button"
+                            class="btn-edit"
+                            onclick="editarFilho(@(Model.FilhoSelecionadoId ?? 0))">
+                        ✏️ Editar
+                    </button>
+                </div>
 
             </div>
         </form>
@@ -539,7 +561,7 @@
                 if (!filhoId) {
                     e.preventDefault();
 
-                    mostrarAlerta('warning', 'Atenção', 'Selecione um filho primeiro!');
+                    mostrarAlerta('warning', 'Atenção', 'Selecione um filho (a) 👧🏽👦');
                     return;
                 }
 
@@ -668,7 +690,7 @@
         if (!filhoId) {
             Swal.fire({
                 icon: 'warning',
-                title: 'Selecione um filho 👧👦',
+                title: 'Selecione um filho (a) 👧🏽👦',
                 text: 'Escolha um filho antes de editar!',
                 confirmButtonColor: '#f59e0b'
             });
