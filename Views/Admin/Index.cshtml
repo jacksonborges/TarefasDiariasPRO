@@ -507,11 +507,12 @@
     });
    
     var pontosAtuais = @pontos;
+    var filhoId = @Model.FilhoSelecionadoId;
 
-    function confirmarReset() {
+    function confirmarReset() {       
 
         if (pontosAtuais === 0) {
-            Swal.fire({
+                Swal.fire({
                 icon: 'info',
                 title: 'Nada para resetar 🙂',
                 text: 'Ainda não há tarefas concluídas neste mês.',
@@ -535,7 +536,16 @@
             borderRadius: '15px'
         }).then((result) => {
             if (result.isConfirmed) {
-                 window.location.href = '/Admin/ResetarMes';
+
+                Swal.fire({
+                    title: 'Resetando... 🔄',
+                    timer: 800,
+                    showConfirmButton: false
+                });
+
+                setTimeout(() => {
+                     window.location.href = '/Admin/ResetarMes?filhoId=' + filhoId;
+                }, 700);
             }
         });
     }

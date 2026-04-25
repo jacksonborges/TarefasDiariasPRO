@@ -155,17 +155,33 @@ public class AdminController : Controller
         return RedirectToAction("Index", new { filhoId });
     }
 
-    public IActionResult ResetarMes()
+    public IActionResult ResetarMes(int filhoId)
     {
         var email = User.Identity?.Name;
 
         var usuario = _ctx.Usuarios.FirstOrDefault(u => u.Email == email);
-        var filho = _ctx.Filhos.FirstOrDefault(f => f.UsuarioId == usuario.Id); // primeiro filho por enquanto
+        if (usuario == null)
+            return RedirectToAction("Login", "Auth");
 
+        // 🔥 valida se o filho pertence ao usuário
+        var filho = _ctx.Filhos
+            .FirstOrDefault(f => f.Id == filhoId && f.UsuarioId == usuario.Id);
+
+        if (filho == null)
+            return RedirectToAction("Index");
+
+        // 🔥 pega apenas tarefas concluídas
         var tarefas = _ctx.Tarefas
-            .Where(t => t.FilhoId == filho.Id)
+            .Where(t => t.FilhoId == filho.Id && t.Concluida)
             .ToList();
 
+        // 🔥 se não tiver nada concluído, nem tenta resetar
+        if (!tarefas.Any())
+        {
+            return RedirectToAction("Index", new { filhoId = filhoId });
+        }
+
+        // 🔥 reseta somente as concluídas
         foreach (var t in tarefas)
         {
             t.Concluida = false;
@@ -174,7 +190,8 @@ public class AdminController : Controller
 
         _ctx.SaveChanges();
 
-        return RedirectToAction("Index");
+        // 🔥 mantém o filho selecionado
+        return RedirectToAction("Index", new { filhoId = filhoId });
     }
 }
 
