@@ -235,6 +235,80 @@
         box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.15);
         background-color: #fff;
     }
+
+    /*Ranking*/
+    .ranking-card {
+        border: 2px solid #eee;
+    }
+
+    .ranking-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 14px;
+        border-radius: 12px;
+        margin-bottom: 10px;
+        background: #fafafa;
+        transition: 0.2s;
+    }
+
+    .ranking-item:hover {
+        transform: scale(1.02);
+        background: #f1f5f9;
+    }
+
+    .ranking-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .posicao {
+        font-weight: bold;
+        color: #4CAF50;
+    }
+
+    .nome {
+        font-weight: 500;
+    }
+
+    .ranking-pontos {
+        font-weight: bold;
+        color: #333;
+    }
+
+    .ranking-bar {
+        height: 6px;
+        background: #eee;
+        border-radius: 10px;
+        margin-bottom: 12px;
+        overflow: hidden;
+    }
+
+    .ranking-fill {
+        height: 100%;
+        background: linear-gradient(90deg,#4CAF50,#64B5F6);
+        transition: width 0.4s ease;
+    }
+
+    .posicao {
+        font-size: 18px;
+        font-weight: bold;
+        width: 40px;
+        display: inline-block;
+    }
+
+    .ranking-item:nth-child(1) .posicao {
+        color: #facc15;
+    }
+    
+    .ranking-item:nth-child(3) .posicao {
+        color: #9ca3af;
+    }
+    
+    .ranking-item:nth-child(5) .posicao {
+        color: #cd7c2f;
+    }   
 </style>
 
 <!-- HEADER -->
@@ -326,7 +400,7 @@
                     </div>
                     <div style="font-size:12px;color:#777;">da meta</div>
                 </div>
-            </div>
+            </div>           
 
             <!-- TEXTO + STATS -->
             <div style="flex:1;">
@@ -361,6 +435,42 @@
 
             </div>
         </div>
+    </div>
+
+    <!-- RANKING -->
+    <div class="card ranking-card">
+        <h2>🏆 Ranking</h2>
+
+        @{
+            var pos = 1;
+        }
+
+        @foreach (var r in Model.Ranking)
+        {
+            var medalha = pos == 1 ? "🥇" :
+                          pos == 2 ? "🥈" :
+                          pos == 3 ? "🥉" :
+                          pos + "º";
+
+            <div class="ranking-item">
+
+                <div class="ranking-left">
+                    <span class="posicao">@medalha</span>
+                    <span class="nome">@r.Nome</span>
+                </div>
+
+                <div class="ranking-right">
+                    <strong>@r.Percentual%</strong>
+                </div>
+
+            </div>
+
+            <div class="ranking-bar">
+                <div class="ranking-fill" style="width:@r.Percentual%"></div>
+            </div>
+
+            pos++;
+        }
     </div>
 
     <!-- TAREFAS -->

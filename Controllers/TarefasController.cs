@@ -74,6 +74,32 @@ namespace TarefasDiariasPRO.Controllers
 
             progresso = Math.Min(progresso, 100);
 
+            //Ranking calculo pelo percentual
+            var ranking = _ctx.Filhos
+             .Where(f => f.UsuarioId == usuario.Id)
+             .Select(f => new RankingViewModel
+             {
+                 Nome = f.Nome,
+
+                 Pontos = f.Tarefas
+                     .Where(t => t.Concluida && !t.Excluido)
+                     .Sum(t => t.Pontos),
+
+                 Meta = f.Meta
+             })
+             .ToList()
+             .Select(r => new RankingViewModel
+             {
+                 Nome = r.Nome,
+                 Pontos = r.Pontos,
+                 Meta = r.Meta,
+                 Percentual = r.Meta > 0
+                     ? (int)((r.Pontos * 100.0) / r.Meta)
+                     : 0
+             })
+             .OrderByDescending(r => r.Percentual)
+             .ToList();
+
             var vm = new DashboardViewModel
             {
                 NomeFilho = filho?.Nome,
@@ -84,11 +110,10 @@ namespace TarefasDiariasPRO.Controllers
                 Faltam = filho != null ? filho.Meta - pontos : 0,
                 PontosHoje = pontosHoje,
                 TarefasHoje = tarefasHoje,
-                Tarefas = tarefas,
-
-                // 🔥 MULTI FILHOS
+                Tarefas = tarefas,             
                 Filhos = filhos,
-                FilhoSelecionadoId = filho?.Id
+                FilhoSelecionadoId = filho?.Id,
+                Ranking = ranking
             };
 
             return View(vm);
