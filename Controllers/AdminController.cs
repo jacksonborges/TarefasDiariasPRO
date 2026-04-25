@@ -30,6 +30,31 @@ public class AdminController : Controller
             ? filhos.FirstOrDefault(f => f.Id == filhoId)
             : null;
 
+        // 🔥 RESET AUTOMÁTICO DO MÊS
+        var hoje = DateTime.Today;
+
+        foreach (var f in filhos)
+        {
+            if (f.UltimoReset == null ||
+                f.UltimoReset.Value.Month != hoje.Month ||
+                f.UltimoReset.Value.Year != hoje.Year)
+            {
+                var tarefasReset = _ctx.Tarefas
+                    .Where(t => t.FilhoId == f.Id && t.Concluida)
+                    .ToList();
+
+                foreach (var t in tarefasReset)
+                {
+                    t.Concluida = false;
+                    t.DataConclusao = null;
+                }
+
+                f.UltimoReset = hoje;
+            }
+        }
+
+        _ctx.SaveChanges();
+
         var tarefas = filho != null
             ? _ctx.Tarefas.Where(t => t.FilhoId == filho.Id && !t.Excluido).ToList()
             : new List<Tarefa>();
@@ -40,7 +65,7 @@ public class AdminController : Controller
             ? (int)((pontos * 100.0) / filho.Meta)
             : 0;
 
-        progresso = Math.Min(progresso, 100);
+        progresso = Math.Min(progresso, 100);       
 
         var vm = new AdminViewModel
         {
@@ -187,6 +212,9 @@ public class AdminController : Controller
             t.Concluida = false;
             t.DataConclusao = null;
         }
+
+        // 🔥 atualiza o controle
+        filho.UltimoReset = DateTime.Today;       
 
         _ctx.SaveChanges();
 

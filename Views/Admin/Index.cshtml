@@ -507,9 +507,19 @@
     });
    
     var pontosAtuais = @pontos;
-    var filhoId = @Model.FilhoSelecionadoId;
+    var filhoId = @(Model.FilhoSelecionadoId.HasValue ? Model.FilhoSelecionadoId.Value.ToString() : "null");
 
-    function confirmarReset() {       
+    function confirmarReset() {     
+        
+        if (filhoId === null || filhoId === 0) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Selecione um filho 👧🏽👦',
+                text: 'Você precisa escolher um filho antes de resetar.',
+                confirmButtonColor: '#f59e0b'
+            });
+            return;
+        }
 
         if (pontosAtuais === 0) {
                 Swal.fire({
