@@ -12,5 +12,6 @@ namespace TarefasDiariasPRO.Models
         public List<Tarefa> Tarefas { get; set; } = new();
         public int Pontos { get; set; }
         public int Progresso { get; set; }
+        public List<HistoricoRanking> Historico { get; set; }
     }
 }

@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 
 namespace TarefasDiariasPRO.Models
 {
@@ -11,5 +12,6 @@ namespace TarefasDiariasPRO.Models
         public int UsuarioId { get; set; }
         public Usuario Usuario { get; set; }
         public List<Tarefa> Tarefas { get; set; }
+        public DateTime? UltimoReset { get; set; }
     }
 }

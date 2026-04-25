@@ -30,6 +30,31 @@ public class AdminController : Controller
             ? filhos.FirstOrDefault(f => f.Id == filhoId)
             : null;
 
+        // 🔥 RESET AUTOMÁTICO DO MÊS
+        var hoje = DateTime.Today;
+
+        foreach (var f in filhos)
+        {
+            if (f.UltimoReset == null ||
+                f.UltimoReset.Value.Month != hoje.Month ||
+                f.UltimoReset.Value.Year != hoje.Year)
+            {
+                var tarefasReset = _ctx.Tarefas
+                    .Where(t => t.FilhoId == f.Id && t.Concluida)
+                    .ToList();
+
+                foreach (var t in tarefasReset)
+                {
+                    t.Concluida = false;
+                    t.DataConclusao = null;
+                }
+
+                f.UltimoReset = hoje;
+            }
+        }
+
+        _ctx.SaveChanges();
+
         var tarefas = filho != null
             ? _ctx.Tarefas.Where(t => t.FilhoId == filho.Id && !t.Excluido).ToList()
             : new List<Tarefa>();
@@ -40,7 +65,7 @@ public class AdminController : Controller
             ? (int)((pontos * 100.0) / filho.Meta)
             : 0;
 
-        progresso = Math.Min(progresso, 100);
+        progresso = Math.Min(progresso, 100);       
 
         var vm = new AdminViewModel
         {
@@ -54,7 +79,14 @@ public class AdminController : Controller
             Progresso = progresso
         };
 
-        return View(vm);
+        var historico = _ctx.HistoricoRankings
+            .Where(h => h.UsuarioId == usuario.Id)
+            .OrderByDescending(h => h.DataReferencia)
+            .ToList();
+
+        vm.Historico = historico;
+
+        return View(vm);        
     }
 
 
@@ -126,33 +158,92 @@ public class AdminController : Controller
         return RedirectToAction("Index", "Admin");
     }
 
-    public IActionResult Excluir(int id)
+    public IActionResult ExcluirTarefa(int id, int filhoId)
     {
         var email = User.Identity?.Name;
 
         var usuario = _ctx.Usuarios.FirstOrDefault(u => u.Email == email);
-        var filho = _ctx.Filhos.FirstOrDefault(f => f.UsuarioId == usuario.Id); // primeiro filho por enquanto
+        if (usuario == null)
+            return RedirectToAction("Login", "Auth");
+      
+        var filho = _ctx.Filhos
+            .FirstOrDefault(f => f.Id == filhoId && f.UsuarioId == usuario.Id);
 
-        var tarefa = _ctx.Tarefas.FirstOrDefault(t => t.Id == id && t.FilhoId == filho.Id);
+        if (filho == null)
+            return RedirectToAction("Index");
+    
+        var tarefa = _ctx.Tarefas
+            .FirstOrDefault(t => t.Id == id && t.FilhoId == filho.Id);
 
-        if (tarefa != null)
-        {
-            tarefa.Excluido = true;
-            _ctx.SaveChanges();
-        }
+        if (tarefa == null)
+            return RedirectToAction("Index", new { filhoId });
 
-        return RedirectToAction("Index");
+        if (tarefa.Concluida)
+            return RedirectToAction("Index", new { filhoId });
+
+        tarefa.Excluido = true;
+        _ctx.SaveChanges();
+
+        return RedirectToAction("Index", new { filhoId });
     }
 
-    public IActionResult ResetarMes()
+    public IActionResult ResetarMes(int? filhoId)
     {
         var email = User.Identity?.Name;
 
         var usuario = _ctx.Usuarios.FirstOrDefault(u => u.Email == email);
-        var filho = _ctx.Filhos.FirstOrDefault(f => f.UsuarioId == usuario.Id); // primeiro filho por enquanto
+        if (usuario == null)
+            return RedirectToAction("Login", "Auth");
 
+        var filhos = _ctx.Filhos
+            .Where(f => f.UsuarioId == usuario.Id)
+            .ToList();
+
+        var ranking = filhos
+            .Select(f => new
+            {
+                Filho = f,
+
+                Pontos = _ctx.Tarefas
+                    .Where(t => t.FilhoId == f.Id && t.Concluida && !t.Excluido)
+                    .Sum(t => (int?)t.Pontos) ?? 0,
+
+                Meta = f.Meta
+            })
+            .Select(r => new
+            {
+                r.Filho,
+                r.Pontos,
+                r.Meta,
+                Percentual = r.Meta > 0
+                    ? (int)((r.Pontos * 100.0) / r.Meta)
+                    : 0
+            })
+            .OrderByDescending(r => r.Percentual)
+            .ToList();
+
+        // 🔥 SALVA HISTÓRICO
+        int pos = 1;
+
+        foreach (var r in ranking)
+        {
+            _ctx.HistoricoRankings.Add(new HistoricoRanking
+            {
+                UsuarioId = usuario.Id,
+                DataReferencia = DateTime.Today,
+                NomeFilho = r.Filho.Nome,
+                Pontos = r.Pontos,
+                Meta = r.Meta,
+                Percentual = r.Percentual,
+                Posicao = pos
+            });
+
+            pos++;
+        }
+
+        // 🔥 RESETA
         var tarefas = _ctx.Tarefas
-            .Where(t => t.FilhoId == filho.Id)
+            .Where(t => filhos.Select(f => f.Id).Contains(t.FilhoId) && t.Concluida)
             .ToList();
 
         foreach (var t in tarefas)
@@ -163,7 +254,56 @@ public class AdminController : Controller
 
         _ctx.SaveChanges();
 
-        return RedirectToAction("Index");
+        return RedirectToAction("Index", new { filhoId = filhoId });
+    }
+
+    [HttpGet]
+    public IActionResult EditarFilho(int id)
+    {
+        var email = User.Identity?.Name;
+
+        var usuario = _ctx.Usuarios.FirstOrDefault(u => u.Email == email);
+        if (usuario == null)
+            return RedirectToAction("Login", "Auth");
+
+        var filho = _ctx.Filhos
+            .FirstOrDefault(f => f.Id == id && f.UsuarioId == usuario.Id);
+
+        if (filho == null)
+            return RedirectToAction("Index");
+
+        return View(filho);
+    }
+
+
+    [HttpPost]
+    public IActionResult EditarFilho(int id, string nome, int meta, string mesada)
+    {   
+        decimal mesadaConvertida;
+        bool conversaoOk = decimal.TryParse(mesada,
+            System.Globalization.NumberStyles.Any,
+            System.Globalization.CultureInfo.InvariantCulture,
+            out mesadaConvertida);
+
+        if (!conversaoOk || mesadaConvertida <= 0)
+        {           
+            TempData["Error"] = "Valor da mesada inválido.";
+            return RedirectToAction("EditarFilho", new { id });
+        }
+
+        var email = User.Identity?.Name;
+        var usuario = _ctx.Usuarios.FirstOrDefault(u => u.Email == email);
+        var filho = _ctx.Filhos.FirstOrDefault(f => f.Id == id && f.UsuarioId == usuario.Id);
+
+        if (filho == null) return RedirectToAction("Index");
+               
+        filho.Nome = nome;
+        filho.Meta = meta;
+        filho.Mesada = mesadaConvertida; 
+
+        _ctx.SaveChanges();
+
+        return RedirectToAction("Index", "Admin", new { filhoId = id });
     }
 }
 

@@ -60,6 +60,60 @@
         gap: 10px;
     }
 
+    .linha-unica {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        margin-bottom: 10px;
+        background: #fafafa;
+        border: 1px solid #eee;
+    }
+
+    /* medalha */
+    .linha-unica .posicao {
+        font-size: 18px;
+        min-width: 35px;
+    }
+
+    /* nome ocupa espaço */
+    .linha-unica .nome {
+        flex: 1;
+        font-weight: 500;
+    }
+
+    /* percentual alinhado à direita */
+    .linha-unica .percentual {
+        font-weight: bold;
+        color: #4CAF50;
+    }
+
+    .linha-unica:hover {
+        background: #f1f5f9;
+        transform: scale(1.01);
+    }
+
+    .trofeu {
+        margin-left: 6px;
+        font-size: 16px;
+        display: inline-block; /* 🔥 ESSENCIAL PRA ANIMAR */
+        animation: pulse 1.5s infinite;
+    }
+
+    /* destaque especial pro 1º lugar */
+    .linha-unica:first-child {
+        background: linear-gradient(90deg, #fff8dc, #fff);
+        border: 1px solid #fde68a;
+    }    
+
+    @@keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.2); }
+        100% { transform: scale(1); }
+    }
+
     input, select {
         width: 100%;
         padding: 10px;
@@ -88,14 +142,14 @@
         transition: all 0.2s ease;
     }
 
-        .btn-primary:hover {
-            transform: scale(1.05);
-            opacity: 0.95;
-        }
+    .btn-primary:hover {
+        transform: scale(1.05);
+        opacity: 0.95;
+    }
 
-        .btn-primary:active {
-            transform: scale(0.97);
-        }
+    .btn-primary:active {
+        transform: scale(0.97);
+    }
 
     .btn-danger {
         background: linear-gradient(90deg, #ef4444, #dc2626);
@@ -111,16 +165,16 @@
         transition: all 0.2s ease;
     }
 
-        .btn-danger:hover {
-            transform: scale(1.05);
-            opacity: 0.95;
-            background: #fecaca;
-            transform: scale(1.05);
-        }
+    .btn-danger:hover {
+        transform: scale(1.05);
+        opacity: 0.95;
+        background: #fecaca;
+        transform: scale(1.05);
+    }
 
-        .btn-danger:active {
-            transform: scale(0.97);
-        }
+    .btn-danger:active {
+        transform: scale(0.97);
+    }
 
     .btn-danger {
         background: #fee2e2;
@@ -148,12 +202,12 @@
         text-decoration: none; /* REMOVE A LINHA */
     }
 
-        .btn-secondary:hover {
-            transform: scale(1.05);
-            opacity: 0.95;
-            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.10);
-            text-decoration: none; /* garante que não volte */
-        }
+    .btn-secondary:hover {
+        transform: scale(1.05);
+        opacity: 0.95;
+        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.10);
+        text-decoration: none; /* garante que não volte */
+    }
 
     .btn-logout {
         background: linear-gradient(90deg, #f87171, #ef4444);
@@ -171,16 +225,16 @@
         text-decoration: none;
     }
 
-        .btn-logout:hover {
-            transform: scale(1.05);
-            opacity: 0.95;
-            box-shadow: 0 6px 14px rgba(239, 68, 68, 0.35);
-            text-decoration: none;
-        }
+    .btn-logout:hover {
+        transform: scale(1.05);
+        opacity: 0.95;
+        box-shadow: 0 6px 14px rgba(239, 68, 68, 0.35);
+        text-decoration: none;
+    }
 
-        .btn-logout:active {
-            transform: scale(0.95);
-        }
+    .btn-logout:active {
+        transform: scale(0.95);
+    }
 
     .btn-reset {
         background: linear-gradient(90deg, #60a5fa, #3b82f6);
@@ -228,6 +282,27 @@
         justify-self: start;
     }
 
+    .btn-edit {
+        background: linear-gradient(90deg,#3b82f6,#2563eb);
+        color: white;
+        text-align: center;
+        padding: 10px 16px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: bold;
+        transition: all 0.2s ease;
+        display: inline-block;
+    }
+
+    .btn-edit:hover {
+        transform: scale(1.03);
+        box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3);
+    }
+
+    .btn-edit {
+        justify-self: end;
+    }
+
     .task {
         display: flex;
         justify-content: space-between;
@@ -255,6 +330,22 @@
         justify-content: space-between;
         align-items: center;
         margin-bottom: 15px;
+    }
+
+    .task span {
+        font-size: 14px;
+    }
+
+    .task .concluida {
+        color: #22c55e;
+        font-weight: bold;
+    }
+
+    .acoes {
+        display: flex;
+        justify-content: space-between; /* 🔥 separa esquerda e direita */
+        width: 100%;
+        margin-top: 10px;
     }
 </style>
 
@@ -305,12 +396,56 @@
                 <input value="@Model.Meta" readonly />
                 <input value="@Model.Mesada" readonly />
 
-                <a href="/Admin/CriarFilho" class="btn-add-child">
-                    ➕ Cadastrar Filho
-                </a>
+               <div class="acoes">
+                    <a href="/Admin/CriarFilho" class="btn-add-child">
+                        ➕ Cadastrar Filho
+                    </a>
+
+                    <button type="button"
+                            class="btn-edit"
+                            onclick="editarFilho(@(Model.FilhoSelecionadoId ?? 0))">
+                        ✏️ Editar
+                    </button>
+                </div>
 
             </div>
         </form>
+    </div>
+
+    <div class="card">
+        <h2>📜 Último Resultado</h2>
+
+        @if (Model.Historico != null && Model.Historico.Any())
+        {
+            @foreach (var h in Model.Historico.Take(5))
+            {
+                var medalha = h.Posicao == 1 ? "🥇" :
+                              h.Posicao == 2 ? "🥈" :
+                              h.Posicao == 3 ? "🥉" :
+                              h.Posicao + "º";
+
+                <div class="ranking-item linha-unica">
+
+                    <span class="posicao">@medalha</span>
+
+                    <span class="nome">
+                        @h.NomeFilho
+
+                        @if (h.Posicao == 1)
+                        {
+                            <span class="trofeu">🏆</span>
+                        }
+                    </span>
+
+                    <span class="percentual">@h.Percentual%</span>
+
+                </div>
+            }
+        }
+        else
+        {
+            <div class="empty">Nenhum resultado ainda</div>
+        }
     </div>
 
     <!-- PROGRESSO -->
@@ -391,13 +526,22 @@
                 <span>@t.Icone @t.Titulo (@t.Pontos pts)</span>
 
                 <div>
-                    <a href="#" class="btn-danger btn-excluir" data-id="@t.Id">
-                        🗑️ Excluir
-                    </a>
+                    @if (!t.Concluida)
+                    {
+                        <a href="#"
+                               class="btn-danger btn-excluir"
+                               data-id="@t.Id"
+                               data-filho="@Model.FilhoSelecionadoId">
+                            🗑️ Excluir
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="concluida">✔ Concluída</span>
+                    }
                 </div>
             </div>
         }
-
     </div>
 </div>
 
@@ -417,7 +561,7 @@
                 if (!filhoId) {
                     e.preventDefault();
 
-                    mostrarAlerta('warning', 'Atenção', 'Selecione um filho primeiro!');
+                    mostrarAlerta('warning', 'Atenção', 'Selecione um filho (a) 👧🏽👦');
                     return;
                 }
 
@@ -458,6 +602,7 @@
             e.preventDefault();
 
             const id = this.getAttribute("data-id");
+            const filhoId = this.getAttribute("data-filho");         
 
             Swal.fire({
                 title: 'Tem certeza? 😬',
@@ -471,7 +616,7 @@
                 background: '#f9fafc'
             }).then((result) => {
                 if (result.isConfirmed) {
-               
+
                     Swal.fire({
                         title: 'Excluindo... 🗑️',
                         timer: 800,
@@ -480,7 +625,7 @@
                     });
 
                     setTimeout(() => {
-                        window.location.href = '/Admin/Excluir/' + id;
+                    window.location.href = `/Admin/ExcluirTarefa/${id}?filhoId=${filhoId}`;
                     }, 700);
                 }
             });
@@ -488,11 +633,22 @@
     });
    
     var pontosAtuais = @pontos;
+    var filhoId = @(Model.FilhoSelecionadoId.HasValue ? Model.FilhoSelecionadoId.Value.ToString() : "null");
 
-    function confirmarReset() {
+    function confirmarReset() {     
+        
+        if (filhoId === null || filhoId === 0) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Selecione um filho 👧🏽👦',
+                text: 'Você precisa escolher um filho antes de resetar.',
+                confirmButtonColor: '#f59e0b'
+            });
+            return;
+        }
 
         if (pontosAtuais === 0) {
-            Swal.fire({
+                Swal.fire({
                 icon: 'info',
                 title: 'Nada para resetar 🙂',
                 text: 'Ainda não há tarefas concluídas neste mês.',
@@ -516,8 +672,31 @@
             borderRadius: '15px'
         }).then((result) => {
             if (result.isConfirmed) {
-                 window.location.href = '/Admin/ResetarMes';
+
+                Swal.fire({
+                    title: 'Resetando... 🔄',
+                    timer: 800,
+                    showConfirmButton: false
+                });
+
+                setTimeout(() => {
+                     window.location.href = '/Admin/ResetarMes?filhoId=' + filhoId;
+                }, 700);
             }
         });
+    }
+
+    function editarFilho(filhoId) {
+        if (!filhoId) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Selecione um filho (a) 👧🏽👦',
+                text: 'Escolha um filho antes de editar!',
+                confirmButtonColor: '#f59e0b'
+            });
+            return;
+        }
+
+        window.location.href = '/Admin/EditarFilho/' + filhoId;
     }
 </script>

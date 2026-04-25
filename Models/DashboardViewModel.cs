@@ -15,6 +15,7 @@ namespace TarefasDiariasPRO.Models
         public int PontosHoje { get; set; }
         public int TarefasHoje { get; set; }
         public List<Tarefa> Tarefas { get; set; } = new();
+        public List<RankingViewModel> Ranking { get; set; } = new();
     }
 }
 
