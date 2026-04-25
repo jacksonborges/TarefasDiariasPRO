@@ -256,6 +256,15 @@
         align-items: center;
         margin-bottom: 15px;
     }
+
+    .task span {
+        font-size: 14px;
+    }
+
+    .task .concluida {
+        color: #22c55e;
+        font-weight: bold;
+    }
 </style>
 
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
@@ -391,13 +400,22 @@
                 <span>@t.Icone @t.Titulo (@t.Pontos pts)</span>
 
                 <div>
-                    <a href="#" class="btn-danger btn-excluir" data-id="@t.Id">
-                        🗑️ Excluir
-                    </a>
+                    @if (!t.Concluida)
+                    {
+                        <a href="#"
+                               class="btn-danger btn-excluir"
+                               data-id="@t.Id"
+                               data-filho="@Model.FilhoSelecionadoId">
+                            🗑️ Excluir
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="concluida">✔ Concluída</span>
+                    }
                 </div>
             </div>
         }
-
     </div>
 </div>
 
@@ -458,6 +476,7 @@
             e.preventDefault();
 
             const id = this.getAttribute("data-id");
+            const filhoId = this.getAttribute("data-filho");         
 
             Swal.fire({
                 title: 'Tem certeza? 😬',
@@ -471,7 +490,7 @@
                 background: '#f9fafc'
             }).then((result) => {
                 if (result.isConfirmed) {
-               
+
                     Swal.fire({
                         title: 'Excluindo... 🗑️',
                         timer: 800,
@@ -480,7 +499,7 @@
                     });
 
                     setTimeout(() => {
-                        window.location.href = '/Admin/Excluir/' + id;
+                    window.location.href = `/Admin/ExcluirTarefa/${id}?filhoId=${filhoId}`;
                     }, 700);
                 }
             });

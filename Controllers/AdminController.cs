@@ -126,22 +126,33 @@ public class AdminController : Controller
         return RedirectToAction("Index", "Admin");
     }
 
-    public IActionResult Excluir(int id)
+    public IActionResult ExcluirTarefa(int id, int filhoId)
     {
         var email = User.Identity?.Name;
 
         var usuario = _ctx.Usuarios.FirstOrDefault(u => u.Email == email);
-        var filho = _ctx.Filhos.FirstOrDefault(f => f.UsuarioId == usuario.Id); // primeiro filho por enquanto
+        if (usuario == null)
+            return RedirectToAction("Login", "Auth");
+      
+        var filho = _ctx.Filhos
+            .FirstOrDefault(f => f.Id == filhoId && f.UsuarioId == usuario.Id);
 
-        var tarefa = _ctx.Tarefas.FirstOrDefault(t => t.Id == id && t.FilhoId == filho.Id);
+        if (filho == null)
+            return RedirectToAction("Index");
+    
+        var tarefa = _ctx.Tarefas
+            .FirstOrDefault(t => t.Id == id && t.FilhoId == filho.Id);
 
-        if (tarefa != null)
-        {
-            tarefa.Excluido = true;
-            _ctx.SaveChanges();
-        }
+        if (tarefa == null)
+            return RedirectToAction("Index", new { filhoId });
 
-        return RedirectToAction("Index");
+        if (tarefa.Concluida)
+            return RedirectToAction("Index", new { filhoId });
+
+        tarefa.Excluido = true;
+        _ctx.SaveChanges();
+
+        return RedirectToAction("Index", new { filhoId });
     }
 
     public IActionResult ResetarMes()
