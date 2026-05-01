@@ -2,6 +2,7 @@
 
 @{
     var mes = DateTime.Now.ToString("MMMM 'de' yyyy", new System.Globalization.CultureInfo("pt-BR"));
+    var tipo = User.FindFirst("Tipo")?.Value;
 }
 
 <style>
@@ -369,6 +370,33 @@
         color: #16a34a;
     }
 
+    .btn-logout {
+        background: linear-gradient(90deg, #f87171, #ef4444);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        padding: 10px 16px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 10px rgba(239, 68, 68, 0.25);
+        text-decoration: none;
+    }
+
+    .btn-logout:hover {
+        transform: scale(1.05);
+        opacity: 0.95;
+        box-shadow: 0 6px 14px rgba(239, 68, 68, 0.35);
+        text-decoration: none;
+    }
+
+    .btn-logout:active {
+        transform: scale(0.95);
+    }
+
 </style>
 
 <!-- HEADER -->
@@ -404,12 +432,19 @@
             </span>
             <span class="meta-value">R$ @Model.Mesada</span>
         </div>
-
-        <!-- BOTÃO ADMIN -->
-        <a href="/Admin" class="btn-admin" title="Gerenciar">
-            ⚙️
-        </a>
-
+        
+        @if (tipo == "Pai")
+        {
+            <a href="/Admin" class="btn-admin" title="Gerenciar">
+                ⚙️
+            </a>
+        }
+        else if (tipo == "Filho")
+        {
+            <a href="/Auth/Logout" class="btn-logout">
+                <i class="bi bi-box-arrow-right"></i> Sair
+            </a>
+        }
     </div>
 
 </div>

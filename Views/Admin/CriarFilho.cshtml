@@ -125,11 +125,13 @@
     <div class="card">
         <h2>👧🏽👦🏼 Cadastrar Filhos(as)</h2>
 
-        <form id="formFilho" method="post" action="/Admin/CriarFilho" class="grid">
+        <form id="formFilho" method="post" action="/Admin/CriarFilho" class="grid" autocomplete="off">            
 
             <input id="nome" name="nome" placeholder="Nome da criança" />
             <input id="meta" name="meta" type="number" placeholder="Meta de pontos" />
             <input id="mesada" name="mesada" type="text" placeholder="Mesada (R$)" />
+            <input id="usuarioLogin" name="usuarioLogin" autocomplete="off" placeholder="Usuário do filho" />
+            <input id="senha" name="senha" type="password" autocomplete="new-password" placeholder="Senha" />
 
             <button type="submit" class="btn-primary">
                 💾 Salvar
@@ -163,6 +165,8 @@
             let nome = document.getElementById("nome").value.trim();
             let meta = document.getElementById("meta").value.trim();
             let mesada = mesadaInput.value.trim();
+            let usuarioLogin = document.getElementById("usuarioLogin").value.trim();
+            let senha = document.getElementById("senha").value.trim();
 
             let mesadaConvertida = mesada
             .replace("R$", "")
@@ -170,7 +174,7 @@
             .replace(",", ".")
             .trim();
            
-            if (!nome || !meta || !mesada) {
+            if (!nome || !meta || !mesada || !usuarioLogin || !senha) {
                 e.preventDefault();
 
                 Swal.fire({
@@ -183,25 +187,27 @@
             }
 
             if (parseInt(meta) <= 0 || parseFloat(mesadaConvertida) <= 0) {
-            e.preventDefault();
+                e.preventDefault();
 
-            Swal.fire({
-                    icon: 'error',
-                    title: 'Valores inválidos 🚫',
-                    text: 'Meta e mesada devem ser maiores que zero!',
-                    confirmButtonColor: '#ef4444'
-                });
-                return;
+                Swal.fire({
+                        icon: 'error',
+                        title: 'Valores inválidos 🚫',
+                        text: 'Meta e mesada devem ser maiores que zero!',
+                        confirmButtonColor: '#ef4444'
+                    });
+                    return;
             }
 
             mesadaInput.value = mesadaConvertida;
 
             Swal.fire({
-                icon: 'success',
-                title: 'Tudo certo! 🚀',
-                text: 'Salvando dados...',
-                timer: 800,
-                showConfirmButton: false
+                title: 'Salvando... 💾',
+                text: 'Aguarde um instante',
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
             });
         });
     });

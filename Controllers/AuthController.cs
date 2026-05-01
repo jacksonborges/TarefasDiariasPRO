@@ -30,35 +30,55 @@ namespace TarefasDiariasPRO.Controllers
 
         [HttpPost]
         [AllowAnonymous]
-        public async Task<IActionResult> Login(string email, string senha)
+        public async Task<IActionResult> Login(string login, string senha)
         {
             var hash = HashHelper.GerarHash(senha);
 
-            var user = _ctx.Usuarios.FirstOrDefault(u => u.Email == email && u.Senha == hash);
+            var user = _ctx.Usuarios
+                .FirstOrDefault(u => u.Email == login && u.Senha == hash);
 
-            if (user == null)
+            if (user != null)
             {
-                ViewBag.Erro = "Usuário ou senha inválidos";
-                return View();
+                if (!user.EmailConfirmado)
+                {
+                    ViewBag.Erro = "Confirme seu email antes de entrar";
+                    return View();
+                }
+
+                var claims = new List<Claim>
+                {
+                    new Claim(ClaimTypes.Name, user.Email),
+                    new Claim("Tipo", "Pai"), 
+                    new Claim("UsuarioId", user.Id.ToString())
+                };
+
+                var identity = new ClaimsIdentity(claims, "CookieAuth");
+                var principal = new ClaimsPrincipal(identity);
+
+                await HttpContext.SignInAsync("CookieAuth", principal);
+
+                return RedirectToAction("Index", "Admin");
+            }
+                      
+            var filho = _ctx.Filhos
+                .FirstOrDefault(f => f.UsuarioLogin == login && f.Senha == hash);
+
+            if (filho != null)
+            {
+                var claims = new List<Claim>
+                {
+                    new Claim(ClaimTypes.Name, filho.UsuarioLogin),
+                    new Claim("Tipo", "Filho"),
+                    new Claim("FilhoId", filho.Id.ToString())
+                };
+
+                await HttpContext.SignInAsync("CookieAuth", new ClaimsPrincipal(new ClaimsIdentity(claims, "CookieAuth")));
+
+                return RedirectToAction("Index", "Tarefas");
             }
 
-            if (!user.EmailConfirmado)
-            {
-                ViewBag.Erro = "Confirme seu email antes de entrar";
-                return View();
-            }
-
-            var claims = new List<Claim>
-            {
-                new Claim(ClaimTypes.Name, user.Email)
-            };
-
-            var identity = new ClaimsIdentity(claims, "CookieAuth");
-            var principal = new ClaimsPrincipal(identity);
-
-            await HttpContext.SignInAsync("CookieAuth", principal);
-
-            return RedirectToAction("Index", "Tarefas");
+            ViewBag.Erro = "Usuário ou senha inválidos";
+            return View();
         }
 
         public async Task<IActionResult> Logout()

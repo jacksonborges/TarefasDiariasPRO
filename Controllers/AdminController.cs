@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using TarefasDiariasPRO.Data;
+using TarefasDiariasPRO.Helpers;
 using TarefasDiariasPRO.Models;
 
 public class AdminController : Controller
@@ -16,6 +17,9 @@ public class AdminController : Controller
 
     public IActionResult Index(int? filhoId)
     {
+        if (User.FindFirst("Tipo")?.Value != "Pai")
+            return RedirectToAction("Index", "Tarefas");
+
         var email = User.Identity?.Name;
 
         var usuario = _ctx.Usuarios.FirstOrDefault(u => u.Email == email);
@@ -29,8 +33,7 @@ public class AdminController : Controller
         var filho = filhoId.HasValue
             ? filhos.FirstOrDefault(f => f.Id == filhoId)
             : null;
-
-        // 🔥 RESET AUTOMÁTICO DO MÊS
+              
         var hoje = DateTime.Today;
 
         foreach (var f in filhos)
@@ -93,13 +96,15 @@ public class AdminController : Controller
     [HttpPost]
     public IActionResult CriarTarefas(string titulo, int pontos, string icone, int filhoId)
     {
+        if (User.FindFirst("Tipo")?.Value != "Pai")
+            return RedirectToAction("Index", "Tarefas");
+
         var email = User.Identity?.Name;
 
         var usuario = _ctx.Usuarios.FirstOrDefault(u => u.Email == email);
         if (usuario == null)
             return RedirectToAction("Login", "Auth");
 
-        // 🔥 valida se o filho pertence ao usuário
         var filho = _ctx.Filhos
             .FirstOrDefault(f => f.Id == filhoId && f.UsuarioId == usuario.Id);
 
@@ -119,19 +124,24 @@ public class AdminController : Controller
         _ctx.Tarefas.Add(tarefa);
         _ctx.SaveChanges();
 
-        // 🔥 volta mantendo o filho selecionado
         return RedirectToAction("Index", new { filhoId = filhoId });
     }
 
     [HttpGet]
     public IActionResult CriarFilho()
     {
+        if (User.FindFirst("Tipo")?.Value != "Pai")
+            return RedirectToAction("Index", "Tarefas");
+
         return View();
     }
 
     [HttpPost]
-    public IActionResult CriarFilho(string nome, int meta, decimal mesada)
+    public IActionResult CriarFilho(string nome, int meta, decimal mesada, string usuarioLogin, string senha)
     {
+        if (User.FindFirst("Tipo")?.Value != "Pai")
+            return RedirectToAction("Index", "Tarefas");
+
         var email = User.Identity?.Name;
 
         var usuario = _ctx.Usuarios.FirstOrDefault(u => u.Email == email);
@@ -149,7 +159,9 @@ public class AdminController : Controller
             Nome = nome,
             Meta = meta,
             Mesada = mesada,
-            UsuarioId = usuario.Id
+            UsuarioId = usuario.Id,
+            UsuarioLogin = usuarioLogin,
+            Senha = HashHelper.GerarHash(senha)
         };
 
         _ctx.Filhos.Add(filho);
@@ -160,6 +172,9 @@ public class AdminController : Controller
 
     public IActionResult ExcluirTarefa(int id, int filhoId)
     {
+        if (User.FindFirst("Tipo")?.Value != "Pai")
+            return RedirectToAction("Index", "Tarefas");
+
         var email = User.Identity?.Name;
 
         var usuario = _ctx.Usuarios.FirstOrDefault(u => u.Email == email);
@@ -189,6 +204,9 @@ public class AdminController : Controller
 
     public IActionResult ResetarMes(int? filhoId)
     {
+        if (User.FindFirst("Tipo")?.Value != "Pai")
+            return RedirectToAction("Index", "Tarefas");
+
         var email = User.Identity?.Name;
 
         var usuario = _ctx.Usuarios.FirstOrDefault(u => u.Email == email);
@@ -260,6 +278,9 @@ public class AdminController : Controller
     [HttpGet]
     public IActionResult EditarFilho(int id)
     {
+        if (User.FindFirst("Tipo")?.Value != "Pai")
+            return RedirectToAction("Index", "Tarefas");
+
         var email = User.Identity?.Name;
 
         var usuario = _ctx.Usuarios.FirstOrDefault(u => u.Email == email);
@@ -278,7 +299,10 @@ public class AdminController : Controller
 
     [HttpPost]
     public IActionResult EditarFilho(int id, string nome, int meta, string mesada)
-    {   
+    {
+        if (User.FindFirst("Tipo")?.Value != "Pai")
+            return RedirectToAction("Index", "Tarefas");
+
         decimal mesadaConvertida;
         bool conversaoOk = decimal.TryParse(mesada,
             System.Globalization.NumberStyles.Any,
