@@ -13,5 +13,8 @@ namespace TarefasDiariasPRO.Models
         public Usuario Usuario { get; set; }
         public List<Tarefa> Tarefas { get; set; }
         public DateTime? UltimoReset { get; set; }
+        public string UsuarioLogin { get; set; }
+        public string Senha { get; set; }
+
     }
 }

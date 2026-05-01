@@ -21,30 +21,49 @@ namespace TarefasDiariasPRO.Controllers
 
         public IActionResult Index(int? filhoId)
         {
-            var email = User.Identity?.Name;
+            var tipo = User.FindFirst("Tipo")?.Value;
 
-            if (string.IsNullOrEmpty(email))
-                return RedirectToAction("Login", "Auth");
+            Filho filho = null;
+            List<Filho> filhos = new();
 
-            var usuario = _ctx.Usuarios.FirstOrDefault(u => u.Email == email);
+            if (tipo == "Filho")
+            {
+                var filhoIdClaim = User.FindFirst("FilhoId")?.Value;
 
-            if (usuario == null)
-                return RedirectToAction("Login", "Auth");
+                if (!int.TryParse(filhoIdClaim, out int id))
+                    return RedirectToAction("Login", "Auth");
 
-            // 🔥 TODOS OS FILHOS DO USUÁRIO
-            var filhos = _ctx.Filhos
-                .Where(f => f.UsuarioId == usuario.Id)
-                .ToList();
+                filho = _ctx.Filhos.FirstOrDefault(f => f.Id == id);
 
-            if (!filhos.Any())
-                return View(new DashboardViewModel());
+                if (filho == null)
+                    return RedirectToAction("Login", "Auth");
 
-            // 🔥 NÃO SELECIONA AUTOMATICAMENTE
-            var filho = filhoId.HasValue
-                ? filhos.FirstOrDefault(f => f.Id == filhoId)
-                : null;
+                filhos.Add(filho);
+            }
+            else 
+            {
+                var email = User.Identity?.Name;
 
-            // 🔥 TAREFAS FILTRADAS
+                if (string.IsNullOrEmpty(email))
+                    return RedirectToAction("Login", "Auth");
+
+                var usuario = _ctx.Usuarios.FirstOrDefault(u => u.Email == email);
+
+                if (usuario == null)
+                    return RedirectToAction("Login", "Auth");
+
+                filhos = _ctx.Filhos
+                    .Where(f => f.UsuarioId == usuario.Id)
+                    .ToList();
+
+                if (!filhos.Any())
+                    return View(new DashboardViewModel());
+
+                filho = filhoId.HasValue
+                    ? filhos.FirstOrDefault(f => f.Id == filhoId)
+                    : null;
+            }
+
             var tarefas = filho != null
                 ? _ctx.Tarefas
                     .Where(t => t.FilhoId == filho.Id && !t.Excluido)
@@ -58,15 +77,15 @@ namespace TarefasDiariasPRO.Controllers
                 .Sum(t => t.Pontos);
 
             var pontosHoje = tarefas
-                .Where(t => t.Concluida
-                         && t.DataConclusao.HasValue
-                         && t.DataConclusao.Value.Date == hoje)
+                .Where(t => t.Concluida &&
+                            t.DataConclusao.HasValue &&
+                            t.DataConclusao.Value.Date == hoje)
                 .Sum(t => t.Pontos);
 
             var tarefasHoje = tarefas
-                .Count(t => t.Concluida
-                         && t.DataConclusao.HasValue
-                         && t.DataConclusao.Value.Date == hoje);
+                .Count(t => t.Concluida &&
+                            t.DataConclusao.HasValue &&
+                            t.DataConclusao.Value.Date == hoje);
 
             var progresso = (filho != null && filho.Meta > 0)
                 ? (int)((pontos * 100.0) / filho.Meta)
@@ -74,31 +93,47 @@ namespace TarefasDiariasPRO.Controllers
 
             progresso = Math.Min(progresso, 100);
 
-            //Ranking calculo pelo percentual
+            int usuarioId;
+
+            // 🔥 se for filho
+            if (tipo == "Filho")
+            {
+                usuarioId = filho.UsuarioId;
+            }
+            else
+            {
+                var email = User.Identity?.Name;
+
+                var usuario = _ctx.Usuarios.FirstOrDefault(u => u.Email == email);
+
+                if (usuario == null)
+                    return RedirectToAction("Login", "Auth");
+
+                usuarioId = usuario.Id;
+            }
+
             var ranking = _ctx.Filhos
-             .Where(f => f.UsuarioId == usuario.Id)
-             .Select(f => new RankingViewModel
-             {
-                 Nome = f.Nome,
-
-                 Pontos = f.Tarefas
-                     .Where(t => t.Concluida && !t.Excluido)
-                     .Sum(t => t.Pontos),
-
-                 Meta = f.Meta
-             })
-             .ToList()
-             .Select(r => new RankingViewModel
-             {
-                 Nome = r.Nome,
-                 Pontos = r.Pontos,
-                 Meta = r.Meta,
-                 Percentual = r.Meta > 0
-                     ? (int)((r.Pontos * 100.0) / r.Meta)
-                     : 0
-             })
-             .OrderByDescending(r => r.Percentual)
-             .ToList();
+                .Where(f => f.UsuarioId == usuarioId)
+                .Select(f => new RankingViewModel
+                {
+                    Nome = f.Nome,
+                    Pontos = f.Tarefas
+                        .Where(t => t.Concluida && !t.Excluido)
+                        .Sum(t => (int?)t.Pontos) ?? 0,
+                    Meta = f.Meta
+                })
+                .ToList()
+                .Select(r => new RankingViewModel
+                {
+                    Nome = r.Nome,
+                    Pontos = r.Pontos,
+                    Meta = r.Meta,
+                    Percentual = r.Meta > 0
+                        ? (int)((r.Pontos * 100.0) / r.Meta)
+                        : 0
+                })
+                .OrderByDescending(r => r.Percentual)
+                .ToList();
 
             var vm = new DashboardViewModel
             {
@@ -110,7 +145,7 @@ namespace TarefasDiariasPRO.Controllers
                 Faltam = filho != null ? filho.Meta - pontos : 0,
                 PontosHoje = pontosHoje,
                 TarefasHoje = tarefasHoje,
-                Tarefas = tarefas,             
+                Tarefas = tarefas,
                 Filhos = filhos,
                 FilhoSelecionadoId = filho?.Id,
                 Ranking = ranking
@@ -118,6 +153,103 @@ namespace TarefasDiariasPRO.Controllers
 
             return View(vm);
         }
+
+        //public IActionResult Index(int? filhoId)
+        //{
+        //    var email = User.Identity?.Name;
+
+        //    if (string.IsNullOrEmpty(email))
+        //        return RedirectToAction("Login", "Auth");
+
+        //    var usuario = _ctx.Usuarios.FirstOrDefault(u => u.Email == email);
+
+        //    if (usuario == null)
+        //        return RedirectToAction("Login", "Auth");
+
+        //    var filhos = _ctx.Filhos
+        //        .Where(f => f.UsuarioId == usuario.Id)
+        //        .ToList();
+
+        //    if (!filhos.Any())
+        //        return View(new DashboardViewModel());
+
+        //    var filho = filhoId.HasValue
+        //        ? filhos.FirstOrDefault(f => f.Id == filhoId)
+        //        : null;
+
+        //    var tarefas = filho != null
+        //        ? _ctx.Tarefas
+        //            .Where(t => t.FilhoId == filho.Id && !t.Excluido)
+        //            .ToList()
+        //        : new List<Tarefa>();
+
+        //    var hoje = DateTime.Today;
+
+        //    var pontos = tarefas
+        //        .Where(t => t.Concluida)
+        //        .Sum(t => t.Pontos);
+
+        //    var pontosHoje = tarefas
+        //        .Where(t => t.Concluida
+        //                 && t.DataConclusao.HasValue
+        //                 && t.DataConclusao.Value.Date == hoje)
+        //        .Sum(t => t.Pontos);
+
+        //    var tarefasHoje = tarefas
+        //        .Count(t => t.Concluida
+        //                 && t.DataConclusao.HasValue
+        //                 && t.DataConclusao.Value.Date == hoje);
+
+        //    var progresso = (filho != null && filho.Meta > 0)
+        //        ? (int)((pontos * 100.0) / filho.Meta)
+        //        : 0;
+
+        //    progresso = Math.Min(progresso, 100);
+
+        //    //Ranking calculo pelo percentual
+        //    var ranking = _ctx.Filhos
+        //     .Where(f => f.UsuarioId == usuario.Id)
+        //     .Select(f => new RankingViewModel
+        //     {
+        //         Nome = f.Nome,
+
+        //         Pontos = f.Tarefas
+        //             .Where(t => t.Concluida && !t.Excluido)
+        //             .Sum(t => t.Pontos),
+
+        //         Meta = f.Meta
+        //     })
+        //     .ToList()
+        //     .Select(r => new RankingViewModel
+        //     {
+        //         Nome = r.Nome,
+        //         Pontos = r.Pontos,
+        //         Meta = r.Meta,
+        //         Percentual = r.Meta > 0
+        //             ? (int)((r.Pontos * 100.0) / r.Meta)
+        //             : 0
+        //     })
+        //     .OrderByDescending(r => r.Percentual)
+        //     .ToList();
+
+        //    var vm = new DashboardViewModel
+        //    {
+        //        NomeFilho = filho?.Nome,
+        //        Meta = filho?.Meta ?? 0,
+        //        Mesada = filho?.Mesada ?? 0,
+        //        Pontos = pontos,
+        //        Progresso = progresso,
+        //        Faltam = filho != null ? filho.Meta - pontos : 0,
+        //        PontosHoje = pontosHoje,
+        //        TarefasHoje = tarefasHoje,
+        //        Tarefas = tarefas,             
+        //        Filhos = filhos,
+        //        FilhoSelecionadoId = filho?.Id,
+        //        Ranking = ranking
+        //    };
+
+        //    return View(vm);
+        //}
 
         // ✅ CONCLUIR TAREFA (COM FILHO)
         public IActionResult Concluir(int id, int filhoId)
